@@ -1,0 +1,90 @@
+---
+import { Picture } from 'astro:assets';
+import aboutPortrait from '../assets/images/bossman-about.jpg';
+import Icon from '@components/Icon.astro';
+import SectionHeading from '@components/SectionHeading.astro';
+import siteRaw from '@content/site.json';
+import type { SiteData } from '@content/types';
+
+const site = siteRaw as SiteData;
+---
+
+<section id="about" aria-labelledby="about-heading" class="section-pad border-b border-line">
+  <div class="container-site">
+    <SectionHeading
+      id="about-heading"
+      eyebrow="About Me"
+      title="Bridging reliable IT support, clear data, and clean web design."
+    />
+
+    <div class="reveal grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
+      <!-- Secondary Portrait -->
+      <div class="mx-auto w-full max-w-sm lg:col-span-4 lg:max-w-none">
+        <div class="portrait-frame overflow-hidden rounded-2xl bg-subtle">
+          <Picture
+            src={aboutPortrait}
+            widths={[360, 560, 760]}
+            sizes="(max-width: 1024px) 90vw, 360px"
+            formats={['avif', 'webp']}
+            alt="Bossman Owusu Amoako standing with arms crossed in a light blue shirt"
+            loading="lazy"
+            decoding="async"
+            class="aspect-[4/5] w-full object-cover object-top"
+          />
+        </div>
+      </div>
+
+      <!-- Bio + Values -->
+      <div class="space-y-8 lg:col-span-8">
+        <div class="prose-measure space-y-4 text-base leading-relaxed text-ink-secondary sm:text-[1.05rem]">
+          {site.bio.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+
+        <!-- Approach / Values -->
+        <div>
+          <h3 class="mb-4 text-lg font-bold text-ink">How I approach my work</h3>
+          <div class="grid gap-4 sm:grid-cols-2">
+            {site.values.map((item) => (
+              <div class="card-surface rounded-xl p-5">
+                <div class="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-accent-soft text-accent">
+                  <Icon name={item.icon} class="h-5 w-5" />
+                </div>
+                <h4 class="text-base font-bold text-ink">{item.title}</h4>
+                <p class="mt-1.5 text-sm leading-relaxed text-ink-secondary">
+                  {item.description}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <!-- Personal Facts -->
+        <div class="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+          <h3 class="mb-4 flex items-center gap-2 text-base font-bold text-ink">
+            <Icon name="sparkles" class="h-4.5 w-4.5 text-accent" />
+            <span>Quick facts</span>
+          </h3>
+          <dl class="grid gap-4 sm:grid-cols-2">
+            {site.funFacts.map((fact) => (
+              <div class="space-y-1">
+                <dt class="font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                  {fact.label}
+                </dt>
+                <dd
+                  class:list={[
+                    'text-sm leading-relaxed',
+                    fact.isPlaceholder
+                      ? 'placeholder-badge inline-block rounded-md px-2.5 py-1'
+                      : 'font-medium text-ink',
+                  ]}
+                >
+                  {fact.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

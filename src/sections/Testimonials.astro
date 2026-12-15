@@ -1,0 +1,49 @@
+---
+import Icon from '@components/Icon.astro';
+import SectionHeading from '@components/SectionHeading.astro';
+import testimonialsRaw from '@content/testimonials.json';
+import type { TestimonialItem } from '@content/types';
+
+const testimonials = testimonialsRaw as TestimonialItem[];
+---
+
+<section id="testimonials" aria-labelledby="testimonials-heading" class="section-pad border-b border-line">
+  <div class="container-site">
+    <SectionHeading
+      id="testimonials-heading"
+      eyebrow="Testimonials"
+      title="What people say about working with me."
+      description="Colleague and client endorsements—ready to update in src/content/testimonials.json once you receive approved quotes."
+    />
+
+    <div class="reveal grid gap-6 md:grid-cols-2">
+      {testimonials.map((item) => (
+        <figure class="card-surface flex flex-col justify-between rounded-2xl p-6 sm:p-7">
+          <div>
+            <div class="mb-4 flex items-center justify-between gap-2">
+              <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-accent-soft text-accent">
+                <Icon name="quote" class="h-4.5 w-4.5" />
+              </span>
+              {item.isPlaceholder && (
+                <span class="placeholder-badge rounded-full px-2.5 py-0.5 font-mono text-[11px] font-medium">
+                  [PLACEHOLDER QUOTE]
+                </span>
+              )}
+            </div>
+
+            <blockquote class="text-base leading-relaxed text-ink">
+              “{item.quote}”
+            </blockquote>
+          </div>
+
+          <figcaption class="mt-6 border-t border-line pt-4">
+            <p class="font-display text-sm font-bold text-ink">{item.name}</p>
+            <p class="mt-0.5 text-xs text-ink-secondary">
+              {item.role} · {item.organization}
+            </p>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>

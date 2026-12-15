@@ -1,0 +1,16 @@
+[
+  {
+    "quote": "[PLACEHOLDER: Add a short, approved quote from a supervisor or colleague — for example, on your calm IT troubleshooting, documentation, or Power BI reporting.]",
+    "name": "[PLACEHOLDER: Referee Name]",
+    "role": "[PLACEHOLDER: Role / Title]",
+    "organization": "[PLACEHOLDER: Organization]",
+    "isPlaceholder": true
+  },
+  {
+    "quote": "[PLACEHOLDER: Add a short, approved quote from a client or operations lead — for example, on a website you built, a workflow you improved, or day-to-day tech reliability.]",
+    "name": "[PLACEHOLDER: Client or Manager Name]",
+    "role": "[PLACEHOLDER: Role / Title]",
+    "organization": "[PLACEHOLDER: Organization]",
+    "isPlaceholder": true
+  }
+]

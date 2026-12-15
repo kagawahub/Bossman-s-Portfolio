@@ -1,0 +1,74 @@
+---
+import Icon from '@components/Icon.astro';
+import ProjectVisual from '@components/ProjectVisual.astro';
+import SectionHeading from '@components/SectionHeading.astro';
+import projectsRaw from '@content/projects.json';
+import type { ProjectItem } from '@content/types';
+
+const projects = projectsRaw as ProjectItem[];
+---
+
+<section id="work" aria-labelledby="work-heading" class="section-pad border-b border-line bg-surface/40">
+  <div class="container-site">
+    <SectionHeading
+      id="work-heading"
+      eyebrow="Selected Work"
+      title="Projects built for clarity, reliability, and impact."
+      description="Each project highlights how I diagnose a real operational or user problem, design a practical workflow, and ship a dependable solution. Click any card for the full case study."
+    />
+
+    <div class="reveal grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {projects.map((project) => (
+        <article class="group card-surface card-interactive flex flex-col overflow-hidden rounded-2xl">
+          <a
+            href={`/projects/${project.slug}`}
+            class="block focus-visible:outline-none"
+            aria-label={`View case study: ${project.title}`}
+          >
+            <ProjectVisual
+              theme={project.visualTheme}
+              title={project.title}
+              hasPlaceholder={project.hasPlaceholderMedia}
+              compact
+            />
+          </a>
+
+          <div class="flex flex-1 flex-col p-6">
+            <div class="mb-2 flex items-center justify-between gap-2 text-xs">
+              <span class="font-mono font-semibold text-accent">{project.category}</span>
+              <span class="font-mono text-ink-muted">{project.year}</span>
+            </div>
+
+            <h3 class="text-xl font-bold text-ink transition-colors group-hover:text-accent">
+              <a href={`/projects/${project.slug}`} class="focus-visible:outline-none">
+                {project.title}
+              </a>
+            </h3>
+
+            <p class="mt-2.5 flex-1 text-sm leading-relaxed text-ink-secondary">
+              {project.summary}
+            </p>
+
+            <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Technologies used">
+              {project.tags.slice(0, 4).map((tag) => (
+                <li class="rounded-md bg-subtle px-2.5 py-1 font-mono text-xs font-medium text-ink-secondary">
+                  {tag}
+                </li>
+              ))}
+            </ul>
+
+            <div class="mt-5 border-t border-line pt-4">
+              <a
+                href={`/projects/${project.slug}`}
+                class="inline-flex items-center gap-1.5 text-sm font-semibold text-accent transition-colors hover:text-accent-hover"
+              >
+                <span>Read case study</span>
+                <Icon name="arrow-right" class="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

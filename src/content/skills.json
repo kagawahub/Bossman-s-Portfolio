@@ -1,0 +1,66 @@
+[
+  {
+    "category": "IT Support & Administration",
+    "icon": "shield",
+    "summary": "Reliable day-to-day user support, endpoint lifecycle management, and clear incident documentation.",
+    "items": [
+      "First-line Help Desk Support",
+      "Hardware & Software Troubleshooting",
+      "Windows Environments",
+      "Microsoft 365 & Office Suite",
+      "Active Directory Basics",
+      "System Maintenance & Asset Documentation",
+      "Security Awareness & Best Practices"
+    ]
+  },
+  {
+    "category": "Web Design & Development",
+    "icon": "code",
+    "summary": "Responsive layouts, clear user flows, and maintainable websites built for desktop and mobile.",
+    "items": [
+      "HTML5, CSS3 & SASS",
+      "WordPress Development & Customization",
+      "Figma Wireframing & UI Layouts",
+      "Responsive Mobile-First Design",
+      "QA & Usability Testing",
+      "Oracle APEX & SQL Web Apps"
+    ]
+  },
+  {
+    "category": "Data Analytics & Reporting",
+    "icon": "bar-chart",
+    "summary": "Transforming operational spreadsheets and logs into interactive executive dashboards.",
+    "items": [
+      "Microsoft Power BI",
+      "DAX Measures",
+      "Power Query Data Transformation",
+      "Microsoft Excel Reporting",
+      "KPI & Operational Visualization",
+      "Data Cleaning & Analysis"
+    ]
+  },
+  {
+    "category": "Networking",
+    "icon": "network",
+    "summary": "Diagnosing connectivity issues and maintaining steady local office networks.",
+    "items": [
+      "Networking Fundamentals",
+      "TCP/IP Basics",
+      "Network Troubleshooting",
+      "Connectivity Diagnostics"
+    ]
+  },
+  {
+    "category": "Core Professional Strengths",
+    "icon": "users",
+    "summary": "Human-first collaboration honed across corporate IT, education, and customer-facing roles.",
+    "items": [
+      "Clear Non-Technical Communication",
+      "Calm Structured Troubleshooting",
+      "Teamwork & Cross-Functional Collaboration",
+      "Customer Service Mindset",
+      "Punctuality & Reliability",
+      "Adaptability & Continuous Learning"
+    ]
+  }
+]

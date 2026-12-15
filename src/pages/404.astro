@@ -1,0 +1,24 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Icon from '@components/Icon.astro';
+---
+
+<BaseLayout title="Page Not Found — Bossman Owusu Amoako">
+  <section class="section-pad">
+    <div class="container-site flex flex-col items-start py-12">
+      <p class="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-accent">
+        Error 404
+      </p>
+      <h1 class="mt-2 text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
+        This page doesn’t exist.
+      </h1>
+      <p class="prose-measure mt-4 text-base text-ink-secondary">
+        The link you followed may be broken or moved. Head back to the home page to explore my work and contact details.
+      </p>
+      <a href="/" class="btn-primary mt-8">
+        <Icon name="arrow-left" class="h-4 w-4" />
+        <span>Return home</span>
+      </a>
+    </div>
+  </section>
+</BaseLayout>

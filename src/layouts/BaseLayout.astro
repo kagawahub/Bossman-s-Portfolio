@@ -1,0 +1,175 @@
+---
+import '@styles/global.css';
+import Header from '@components/Header.astro';
+import Footer from '@components/Footer.astro';
+import siteRaw from '@content/site.json';
+import type { SiteData } from '@content/types';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  canonicalPath?: string;
+}
+
+const site = siteRaw as SiteData;
+const {
+  title = site.seo.title,
+  description = site.seo.description,
+  ogImage = site.seo.ogImage,
+  canonicalPath = Astro.url.pathname,
+} = Astro.props;
+
+const canonicalUrl = new URL(canonicalPath, Astro.site ?? 'https://kagawahub.github.io').href;
+const ogImageUrl = new URL(ogImage, Astro.site ?? 'https://kagawahub.github.io').href;
+
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  jobTitle: site.role,
+  description: site.oneLinePitch,
+  url: Astro.site?.href ?? 'https://kagawahub.github.io',
+  email: `mailto:${site.contact.email}`,
+  telephone: site.contact.phone,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Accra',
+    addressCountry: 'GH',
+  },
+  sameAs: [site.contact.linkedin, site.contact.github],
+  knowsAbout: [
+    'IT Support',
+    'Microsoft 365',
+    'Active Directory',
+    'Power BI',
+    'Data Analytics',
+    'WordPress',
+    'Figma',
+    'Web Design and Development',
+  ],
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={site.name} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_GH" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <!-- Fonts: Plus Jakarta Sans (display) + Inter (body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Structured Data (Person Schema) -->
+    <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
+
+    <!-- Apply stored/system theme before first paint to prevent flash -->
+    <script is:inline>
+      (() => {
+        document.documentElement.classList.add('js-enabled');
+        const stored = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const theme = stored === 'light' || stored === 'dark' ? stored : prefersDark ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+  </head>
+  <body id="top" class="flex min-h-screen flex-col">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <Header />
+    <main id="main-content" class="flex-1">
+      <slot />
+    </main>
+    <Footer />
+
+    <script is:inline>
+      (() => {
+        // Theme toggle handler
+        const toggleButtons = document.querySelectorAll('[data-theme-toggle]');
+        const setTheme = (next) => {
+          document.documentElement.dataset.theme = next;
+          localStorage.setItem('theme', next);
+        };
+
+        toggleButtons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const current = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+            setTheme(current === 'dark' ? 'light' : 'dark');
+          });
+        });
+
+        // Mobile navigation drawer
+        const menuBtn = document.getElementById('mobile-menu-button');
+        const mobileNav = document.getElementById('mobile-nav');
+        if (menuBtn && mobileNav) {
+          const openIcon = menuBtn.querySelector('[data-menu-open-icon]');
+          const closeIcon = menuBtn.querySelector('[data-menu-close-icon]');
+
+          const setMenuOpen = (open) => {
+            mobileNav.classList.toggle('hidden', !open);
+            menuBtn.setAttribute('aria-expanded', String(open));
+            menuBtn.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+            if (openIcon) openIcon.classList.toggle('hidden', open);
+            if (closeIcon) closeIcon.classList.toggle('hidden', !open);
+          };
+
+          menuBtn.addEventListener('click', () => {
+            const isOpen = menuBtn.getAttribute('aria-expanded') === 'true';
+            setMenuOpen(!isOpen);
+          });
+
+          mobileNav.querySelectorAll('[data-mobile-nav-link]').forEach((link) => {
+            link.addEventListener('click', () => setMenuOpen(false));
+          });
+        }
+
+        // Subtle scroll reveal with IntersectionObserver
+        const revealEls = document.querySelectorAll('.reveal');
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reducedMotion || !('IntersectionObserver' in window)) {
+          revealEls.forEach((el) => el.classList.add('is-visible'));
+        } else {
+          const observer = new IntersectionObserver(
+            (entries, obs) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('is-visible');
+                  obs.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.1, rootMargin: '0px 0px -36px 0px' }
+          );
+          revealEls.forEach((el) => observer.observe(el));
+        }
+      })();
+    </script>
+  </body>
+</html>

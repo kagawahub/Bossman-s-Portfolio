@@ -1,0 +1,50 @@
+---
+import Icon from '@components/Icon.astro';
+import SectionHeading from '@components/SectionHeading.astro';
+import skillsRaw from '@content/skills.json';
+import type { SkillGroup } from '@content/types';
+
+const skillGroups = skillsRaw as SkillGroup[];
+---
+
+<section id="skills" aria-labelledby="skills-heading" class="section-pad border-b border-line">
+  <div class="container-site">
+    <SectionHeading
+      id="skills-heading"
+      eyebrow="Skills & Tools"
+      title="A practical toolkit spanning IT support, analytics, and the web."
+      description="Grouped by how I actually use them day-to-day—keeping teams running smoothly, visualizing KPIs, and building responsive websites."
+    />
+
+    <div class="reveal grid gap-5 sm:grid-cols-2 lg:grid-cols-6">
+      {skillGroups.map((group, index) => (
+        <div
+          class:list={[
+            'card-surface flex flex-col rounded-2xl p-6',
+            index < 3 ? 'lg:col-span-2' : 'lg:col-span-3',
+            index === skillGroups.length - 1 && skillGroups.length % 2 === 1 ? 'sm:col-span-2 lg:col-span-3' : '',
+          ]}
+        >
+          <div class="mb-4 flex items-center gap-3">
+            <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
+              <Icon name={group.icon} class="h-5 w-5" />
+            </span>
+            <h3 class="text-lg font-bold text-ink">{group.category}</h3>
+          </div>
+
+          <p class="mb-5 text-sm leading-relaxed text-ink-secondary">
+            {group.summary}
+          </p>
+
+          <ul class="mt-auto flex flex-wrap gap-2">
+            {group.items.map((item) => (
+              <li class="rounded-lg border border-line bg-page px-3 py-1.5 text-xs font-medium text-ink">
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

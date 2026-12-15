@@ -1,0 +1,119 @@
+---
+import { Picture } from 'astro:assets';
+import heroPortrait from '../assets/images/bossman-hero.jpg';
+import Icon from '@components/Icon.astro';
+import siteRaw from '@content/site.json';
+import type { SiteData } from '@content/types';
+
+const site = siteRaw as SiteData;
+---
+
+<section class="hero-backdrop relative overflow-hidden border-b border-line">
+  <div class="container-site py-14 sm:py-20 lg:py-24">
+    <div class="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
+      <!-- Copy Column -->
+      <div class="lg:col-span-7">
+        <div class="availability-pill mb-6 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold sm:text-sm">
+          <span class="availability-dot h-2 w-2 rounded-full" aria-hidden="true"></span>
+          <span>{site.availabilityShort} · {site.location}</span>
+        </div>
+
+        <p class="mb-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-accent sm:text-sm">
+          {site.role}
+        </p>
+
+        <h1 class="text-4xl font-extrabold tracking-tight text-ink sm:text-5xl lg:text-[3.35rem] lg:leading-[1.08]">
+          Hi, I’m {site.name}.
+        </h1>
+
+        <p class="prose-measure mt-5 text-lg font-medium leading-relaxed text-ink sm:text-xl">
+          {site.oneLinePitch}
+        </p>
+
+        <p class="prose-measure mt-4 text-base leading-relaxed text-ink-secondary">
+          {site.heroSummary}
+        </p>
+
+        <!-- Primary & Secondary CTAs -->
+        <div class="mt-8 flex flex-wrap items-center gap-3.5">
+          <a href="#work" class="btn-primary">
+            <span>View my work</span>
+            <Icon name="arrow-right" class="h-4.5 w-4.5" />
+          </a>
+          <a href="#contact" class="btn-secondary">
+            <span>Contact me</span>
+          </a>
+          <a
+            href="/resume.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 rounded-lg px-3 py-2.5 text-sm font-semibold text-ink-secondary transition-colors hover:text-accent"
+          >
+            <Icon name="download" class="h-4 w-4" />
+            <span>Download CV</span>
+          </a>
+        </div>
+
+        <!-- Quick Credibility / Contact Strip -->
+        <div class="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line pt-6 text-sm text-ink-secondary">
+          <a
+            href={`mailto:${site.contact.email}`}
+            class="inline-flex items-center gap-2 transition-colors hover:text-accent"
+          >
+            <Icon name="mail" class="h-4 w-4 text-accent" />
+            <span>{site.contact.email}</span>
+          </a>
+          <a
+            href={site.contact.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 transition-colors hover:text-accent"
+          >
+            <Icon name="linkedin" class="h-4 w-4 text-accent" />
+            <span>LinkedIn</span>
+          </a>
+          <a
+            href={site.contact.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 transition-colors hover:text-accent"
+          >
+            <Icon name="github" class="h-4 w-4 text-accent" />
+            <span>GitHub</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Portrait Column -->
+      <div class="mx-auto w-full max-w-sm lg:col-span-5 lg:max-w-none">
+        <div class="relative">
+          <div class="portrait-frame overflow-hidden rounded-2xl bg-subtle">
+            <Picture
+              src={heroPortrait}
+              widths={[400, 640, 880]}
+              sizes="(max-width: 1024px) 90vw, 440px"
+              formats={['avif', 'webp']}
+              alt="Portrait of Bossman Owusu Amoako smiling outdoors in a light blue collared shirt"
+              loading="eager"
+              fetchpriority="high"
+              decoding="sync"
+              class="aspect-[4/5] w-full object-cover object-top"
+            />
+          </div>
+
+          <!-- Compact Role Caption Card -->
+          <div class="card-surface mt-4 flex items-center justify-between gap-4 rounded-xl px-4 py-3">
+            <div>
+              <p class="text-xs font-medium text-ink-muted">Currently supporting IT at</p>
+              <p class="text-sm font-semibold text-ink">TotalEnergies Ghana PLC</p>
+            </div>
+            <span class="inline-flex items-center gap-1 rounded-md bg-accent-soft px-2.5 py-1 font-mono text-xs font-semibold text-accent">
+              <Icon name="map-pin" class="h-3.5 w-3.5" />
+              Accra
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

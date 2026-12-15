@@ -1,0 +1,116 @@
+import type { IconName } from '@components/Icon.astro';
+
+export interface NavItem {
+  label: string;
+  href: string;
+}
+
+export interface SiteValue {
+  title: string;
+  description: string;
+  icon: IconName;
+}
+
+export interface FunFact {
+  label: string;
+  value: string;
+  isPlaceholder?: boolean;
+}
+
+export interface SiteData {
+  name: string;
+  shortName: string;
+  role: string;
+  oneLinePitch: string;
+  heroSummary: string;
+  location: string;
+  availability: string;
+  availabilityShort: string;
+  bio: string[];
+  values: SiteValue[];
+  funFacts: FunFact[];
+  contact: {
+    email: string;
+    phone: string;
+    phoneHref: string;
+    linkedin: string;
+    github: string;
+    formAction: string;
+    formConfigured: boolean;
+    responseNote: string;
+  };
+  seo: {
+    title: string;
+    description: string;
+    ogImage: string;
+  };
+  nav: NavItem[];
+}
+
+export interface SkillGroup {
+  category: string;
+  icon: IconName;
+  summary: string;
+  items: string[];
+}
+
+export interface ExperienceItem {
+  role: string;
+  organization: string;
+  location: string;
+  period: string;
+  current?: boolean;
+  impact: string;
+  highlights: string[];
+}
+
+export interface EducationItem {
+  qualification: string;
+  institution: string;
+  period: string;
+  note?: string;
+}
+
+export interface TestimonialItem {
+  quote: string;
+  name: string;
+  role: string;
+  organization: string;
+  isPlaceholder?: boolean;
+}
+
+export interface ProjectMetric {
+  label: string;
+  value: string;
+  isPlaceholder?: boolean;
+}
+
+export interface ProjectGalleryItem {
+  title: string;
+  caption: string;
+  aspect: 'wide' | 'standard';
+  isPlaceholder?: boolean;
+  image?: string;
+  alt?: string;
+}
+
+export interface ProjectItem {
+  slug: string;
+  title: string;
+  category: string;
+  year: string;
+  organization: string;
+  summary: string;
+  tags: string[];
+  role: string;
+  problem: string;
+  process: string[];
+  outcome: string;
+  metrics: ProjectMetric[];
+  liveUrl?: string;
+  repoUrl?: string;
+  visualTheme: 'analytics' | 'voting' | 'web';
+  hasPlaceholderMedia: boolean;
+  placeholderNote: string;
+  gallery: ProjectGalleryItem[];
+}

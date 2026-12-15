@@ -1,0 +1,28 @@
+---
+import Icon from './Icon.astro';
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-surface text-ink-secondary transition-colors hover:border-accent hover:text-ink cursor-pointer"
+  aria-label="Toggle color theme"
+  title="Toggle light or dark theme"
+>
+  <span class="theme-icon-sun hidden" aria-hidden="true">
+    <Icon name="sun" class="h-4.5 w-4.5" />
+  </span>
+  <span class="theme-icon-moon" aria-hidden="true">
+    <Icon name="moon" class="h-4.5 w-4.5" />
+  </span>
+</button>
+
+<style>
+  :global([data-theme="dark"]) .theme-icon-sun {
+    display: inline-flex;
+  }
+
+  :global([data-theme="dark"]) .theme-icon-moon {
+    display: none;
+  }
+</style>

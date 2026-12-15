@@ -1,0 +1,150 @@
+---
+interface Props {
+  theme: 'analytics' | 'voting' | 'web';
+  title: string;
+  image?: string;
+  alt?: string;
+  hasPlaceholder?: boolean;
+  compact?: boolean;
+}
+
+const { theme, title, image, alt, hasPlaceholder = true, compact = false } = Astro.props;
+---
+
+<div
+  class:list={[
+    'relative overflow-hidden border-b border-line bg-subtle',
+    compact ? 'aspect-[16/10]' : 'aspect-[16/9]',
+  ]}
+>
+  {image ? (
+    <img
+      src={image}
+      alt={alt ?? title}
+      loading="lazy"
+      decoding="async"
+      width="1200"
+      height="750"
+      class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+    />
+  ) : (
+    <div class="relative flex h-full w-full flex-col justify-between p-5 sm:p-6">
+      <!-- Subtle blueprint grid background -->
+      <svg
+        class="pointer-events-none absolute inset-0 h-full w-full text-line-strong opacity-35"
+        aria-hidden="true"
+      >
+        <defs>
+          <pattern id={`grid-${theme}-${compact ? 'c' : 'f'}`} width="24" height="24" patternUnits="userSpaceOnUse">
+            <path d="M 24 0 L 0 0 0 24" fill="none" stroke="currentColor" stroke-width="0.7" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill={`url(#grid-${theme}-${compact ? 'c' : 'f'})`} />
+      </svg>
+
+      <!-- Top window chrome bar -->
+      <div class="relative z-10 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5" aria-hidden="true">
+          <span class="h-2.5 w-2.5 rounded-full bg-line-strong"></span>
+          <span class="h-2.5 w-2.5 rounded-full bg-line-strong"></span>
+          <span class="h-2.5 w-2.5 rounded-full bg-line-strong"></span>
+        </div>
+        {hasPlaceholder && (
+          <span class="placeholder-badge rounded-full px-2.5 py-0.5 font-mono text-[11px] font-medium">
+            [PLACEHOLDER VISUAL]
+          </span>
+        )}
+      </div>
+
+      <!-- Domain-matched schematic illustration (decorative) -->
+      {theme === 'analytics' && (
+        <div class="relative z-10 my-auto grid grid-cols-3 gap-2.5 pt-3" aria-hidden="true">
+          <div class="rounded-lg border border-line bg-surface p-2.5 shadow-xs">
+            <div class="h-2 w-10 rounded bg-line-strong"></div>
+            <div class="mt-2 h-5 w-14 rounded bg-accent/20"></div>
+          </div>
+          <div class="rounded-lg border border-line bg-surface p-2.5 shadow-xs">
+            <div class="h-2 w-12 rounded bg-line-strong"></div>
+            <div class="mt-2 h-5 w-12 rounded bg-accent/35"></div>
+          </div>
+          <div class="rounded-lg border border-line bg-surface p-2.5 shadow-xs">
+            <div class="h-2 w-9 rounded bg-line-strong"></div>
+            <div class="mt-2 h-5 w-16 rounded bg-accent/20"></div>
+          </div>
+          <div class="col-span-3 flex items-end gap-2 rounded-lg border border-line bg-surface px-4 py-3 shadow-xs">
+            <span class="h-8 flex-1 rounded-t bg-accent/25"></span>
+            <span class="h-14 flex-1 rounded-t bg-accent/45"></span>
+            <span class="h-10 flex-1 rounded-t bg-accent/30"></span>
+            <span class="h-16 flex-1 rounded-t bg-accent/70"></span>
+            <span class="h-12 flex-1 rounded-t bg-accent/50"></span>
+            <span class="h-20 flex-1 rounded-t bg-accent"></span>
+          </div>
+        </div>
+      )}
+
+      {theme === 'voting' && (
+        <div class="relative z-10 my-auto space-y-2.5 pt-3" aria-hidden="true">
+          <div class="flex items-center justify-between rounded-lg border border-line bg-surface px-3.5 py-2.5 shadow-xs">
+            <div class="flex items-center gap-2.5">
+              <span class="flex h-5 w-5 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-accent-contrast">
+                ✓
+              </span>
+              <span class="h-2.5 w-24 rounded bg-line-strong"></span>
+            </div>
+            <span class="h-2.5 w-12 rounded bg-accent/30"></span>
+          </div>
+          <div class="flex items-center justify-between rounded-lg border border-line bg-surface px-3.5 py-2.5 shadow-xs">
+            <div class="flex items-center gap-2.5">
+              <span class="h-5 w-5 rounded-full border-2 border-line-strong"></span>
+              <span class="h-2.5 w-28 rounded bg-line-strong"></span>
+            </div>
+            <span class="h-2.5 w-10 rounded bg-line"></span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="rounded-lg border border-line bg-surface p-2.5 shadow-xs">
+              <div class="h-2 w-14 rounded bg-line-strong"></div>
+              <div class="mt-2 h-2 w-full rounded bg-accent/65"></div>
+            </div>
+            <div class="rounded-lg border border-line bg-surface p-2.5 shadow-xs">
+              <div class="h-2 w-12 rounded bg-line-strong"></div>
+              <div class="mt-2 h-2 w-3/5 rounded bg-accent/30"></div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {theme === 'web' && (
+        <div class="relative z-10 my-auto grid grid-cols-12 items-end gap-3 pt-3" aria-hidden="true">
+          <div class="col-span-8 rounded-lg border border-line bg-surface p-3 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="h-2.5 w-16 rounded bg-accent/70"></span>
+              <div class="flex gap-1.5">
+                <span class="h-2 w-6 rounded bg-line-strong"></span>
+                <span class="h-2 w-6 rounded bg-line-strong"></span>
+              </div>
+            </div>
+            <div class="mt-3 grid grid-cols-2 gap-2">
+              <div class="space-y-1.5">
+                <div class="h-2.5 w-full rounded bg-line-strong"></div>
+                <div class="h-2 w-4/5 rounded bg-line"></div>
+                <div class="mt-2 h-4 w-14 rounded bg-accent"></div>
+              </div>
+              <div class="h-14 rounded bg-accent-soft border border-line"></div>
+            </div>
+          </div>
+          <div class="col-span-4 rounded-xl border-2 border-line-strong bg-surface p-2.5 shadow-xs">
+            <div class="mx-auto mb-2 h-1 w-8 rounded-full bg-line-strong"></div>
+            <div class="h-8 rounded bg-accent-soft border border-line"></div>
+            <div class="mt-2 h-2 w-full rounded bg-line-strong"></div>
+            <div class="mt-1 h-2 w-2/3 rounded bg-line"></div>
+            <div class="mt-2 h-3.5 w-full rounded bg-accent/80"></div>
+          </div>
+        </div>
+      )}
+
+      <p class="relative z-10 mt-2 truncate font-mono text-[11px] text-ink-muted">
+        {title}
+      </p>
+    </div>
+  )}
+</div>

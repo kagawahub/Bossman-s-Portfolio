@@ -1,0 +1,94 @@
+{
+  "work": [
+    {
+      "role": "IT Support Analyst (National Service Personnel)",
+      "organization": "TotalEnergies Ghana PLC",
+      "location": "Accra",
+      "period": "Dec 2025 – Present (Extension)",
+      "current": true,
+      "impact": "Supporting uninterrupted enterprise operations through responsive first-line help-desk support, Power BI operational dashboards, and structured incident documentation.",
+      "highlights": [
+        "Resolve day-to-day user technical issues and deliver calm first-line support across corporate teams.",
+        "Install, configure, and maintain IT workstations and equipment, and assist with network troubleshooting.",
+        "Developed Power BI reports and dashboards to support operational reporting and management decision-making.",
+        "Document IT incidents and resolutions to strengthen team knowledge sharing and repeat-fix speed."
+      ]
+    },
+    {
+      "role": "Tech & Operations Support Lead",
+      "organization": "Manners on Point School of Etiquette",
+      "location": "Spintex, Accra",
+      "period": "Nov 2024 – Present",
+      "current": true,
+      "impact": "Keeping technology, daily operations, and security hygiene running reliably across the school.",
+      "highlights": [
+        "Provide hands-on IT support and troubleshoot hardware, software, and operational technology issues.",
+        "Coordinate operational activities and perform routine system maintenance to maximize equipment availability.",
+        "Promote security awareness and practical IT best practices to safeguard systems and organizational data."
+      ]
+    },
+    {
+      "role": "IT Intern",
+      "organization": "Adansi Travels",
+      "location": "East Legon, Accra",
+      "period": "Oct 2025 – Nov 2025",
+      "impact": "Bridged application quality assurance, UI wireframing in Figma, and daily technical support.",
+      "highlights": [
+        "Tested web and business applications to uncover bugs, verify functionality, and maintain software quality.",
+        "Created Figma wireframes mapping website and application layouts and clear user flows.",
+        "Assisted with IT operations, troubleshooting, and routine end-user support."
+      ]
+    },
+    {
+      "role": "Computing Teacher",
+      "organization": "Datus Complex School",
+      "location": "Bubiashie, Accra",
+      "period": "Jul 2023 – Dec 2023",
+      "impact": "Translated core computing theory and hands-on lab skills into engaging, structured lessons.",
+      "highlights": [
+        "Prepared curriculum-aligned lesson plans and delivered both theoretical and practical computing classes.",
+        "Assessed student progress through exercises, assignments, and exams while mentoring practical skills."
+      ]
+    },
+    {
+      "role": "Marketing Executive",
+      "organization": "Brich Company Limited",
+      "location": "Tabora No.6, Accra",
+      "period": "Feb 2023 – Jul 2023",
+      "impact": "Strengthened customer communication and digital onboarding experience on the TUATUAGYE platform.",
+      "highlights": [
+        "Registered and onboarded customers onto the TUATUAGYE platform and guided them through key features.",
+        "Collaborated with teammates on ideas to improve customer satisfaction and retention."
+      ]
+    },
+    {
+      "role": "Developer Intern",
+      "organization": "GIT Plus Ghana",
+      "location": "Circle, Accra",
+      "period": "Sep 2022 – Oct 2022",
+      "impact": "Built and refined responsive WordPress websites tuned for desktop, tablet, and mobile visitors.",
+      "highlights": [
+        "Assisted in developing, customizing, and maintaining WordPress websites and content updates.",
+        "Tested live website functionality, fixed usability defects, and optimized responsive layouts across devices."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "qualification": "Bachelor of Science (BSc) in Computer Science (Top-up)",
+      "institution": "Ghana Communication Technology University (GCTU)",
+      "period": "2024 – 2026",
+      "note": "Built the GCTU Online Voting System using Oracle APEX, SQL, HTML, and CSS."
+    },
+    {
+      "qualification": "Higher National Diploma (HND) in Computer Science",
+      "institution": "Accra Technical University (ATU)",
+      "period": "2019 – 2022"
+    },
+    {
+      "qualification": "West African Senior School Certificate Examination (WASSCE)",
+      "institution": "Wesley Grammar Senior High School",
+      "period": "2017 – 2019"
+    }
+  ]
+}

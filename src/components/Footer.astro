@@ -1,0 +1,60 @@
+---
+import Icon from './Icon.astro';
+import siteRaw from '@content/site.json';
+import type { SiteData } from '@content/types';
+
+const site = siteRaw as SiteData;
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-line bg-surface">
+  <div class="container-site flex flex-col gap-6 py-10 sm:flex-row sm:items-center sm:justify-between">
+    <div class="space-y-1.5">
+      <p class="font-display text-base font-bold text-ink">{site.name}</p>
+      <p class="text-sm text-ink-muted">
+        {site.role} · {site.location}
+      </p>
+      <p class="text-xs text-ink-muted">
+        &copy; {year} {site.name}. All rights reserved.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <a
+        href={`mailto:${site.contact.email}`}
+        class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-page text-ink-secondary transition-colors hover:border-accent hover:text-accent"
+        aria-label="Send email"
+        title="Email"
+      >
+        <Icon name="mail" class="h-4.5 w-4.5" />
+      </a>
+      <a
+        href={site.contact.linkedin}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-page text-ink-secondary transition-colors hover:border-accent hover:text-accent"
+        aria-label="LinkedIn profile"
+        title="LinkedIn"
+      >
+        <Icon name="linkedin" class="h-4.5 w-4.5" />
+      </a>
+      <a
+        href={site.contact.github}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-page text-ink-secondary transition-colors hover:border-accent hover:text-accent"
+        aria-label="GitHub profile"
+        title="GitHub"
+      >
+        <Icon name="github" class="h-4.5 w-4.5" />
+      </a>
+      <a
+        href="#top"
+        class="inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-page px-3.5 py-2 text-sm font-semibold text-ink-secondary transition-colors hover:border-accent hover:text-ink"
+      >
+        <Icon name="arrow-up" class="h-4 w-4" />
+        <span>Back to top</span>
+      </a>
+    </div>
+  </div>
+</footer>

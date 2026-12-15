@@ -1,0 +1,253 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Icon from '@components/Icon.astro';
+import ProjectVisual from '@components/ProjectVisual.astro';
+import projectsRaw from '@content/projects.json';
+import siteRaw from '@content/site.json';
+import type { ProjectItem, SiteData } from '@content/types';
+
+export function getStaticPaths() {
+  const allProjects = projectsRaw as ProjectItem[];
+  return allProjects.map((project, index) => ({
+    params: { slug: project.slug },
+    props: {
+      project,
+      nextProject: allProjects[(index + 1) % allProjects.length],
+    },
+  }));
+}
+
+interface Props {
+  project: ProjectItem;
+  nextProject: ProjectItem;
+}
+
+const { project, nextProject } = Astro.props;
+const site = siteRaw as SiteData;
+---
+
+<BaseLayout
+  title={`${project.title} — Case Study | ${site.name}`}
+  description={project.summary}
+  canonicalPath={`/projects/${project.slug}`}
+>
+  <article class="section-pad">
+    <div class="container-site">
+      <!-- Back Link -->
+      <div class="mb-8">
+        <a
+          href="/#work"
+          class="inline-flex items-center gap-2 rounded-lg text-sm font-semibold text-ink-secondary transition-colors hover:text-accent"
+        >
+          <Icon name="arrow-left" class="h-4 w-4" />
+          <span>Back to all projects</span>
+        </a>
+      </div>
+
+      <!-- Case Study Header -->
+      <header class="max-w-3xl">
+        <div class="mb-3 flex flex-wrap items-center gap-3 font-mono text-xs font-semibold">
+          <span class="rounded-md bg-accent-soft px-2.5 py-1 text-accent">{project.category}</span>
+          <span class="text-ink-muted">{project.year}</span>
+          <span class="text-ink-muted">· {project.organization}</span>
+        </div>
+
+        <h1 class="text-3xl font-extrabold tracking-tight text-ink sm:text-5xl">
+          {project.title}
+        </h1>
+
+        <p class="prose-measure mt-4 text-lg leading-relaxed text-ink-secondary">
+          {project.summary}
+        </p>
+
+        <ul class="mt-6 flex flex-wrap gap-2" aria-label="Technologies used">
+          {project.tags.map((tag) => (
+            <li class="rounded-lg border border-line bg-surface px-3 py-1 font-mono text-xs font-medium text-ink">
+              {tag}
+            </li>
+          ))}
+        </ul>
+
+        {(project.liveUrl || project.repoUrl) && (
+          <div class="mt-6 flex flex-wrap gap-3">
+            {project.liveUrl && (
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-primary text-sm"
+              >
+                <span>View live project</span>
+                <Icon name="external-link" class="h-4 w-4" />
+              </a>
+            )}
+            {project.repoUrl && (
+              <a
+                href={project.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-secondary text-sm"
+              >
+                <Icon name="github" class="h-4 w-4" />
+                <span>View on GitHub</span>
+              </a>
+            )}
+          </div>
+        )}
+      </header>
+
+      <!-- Hero Visual -->
+      <div class="mt-10 overflow-hidden rounded-2xl border border-line bg-surface shadow-md">
+        <ProjectVisual
+          theme={project.visualTheme}
+          title={project.title}
+          hasPlaceholder={project.hasPlaceholderMedia}
+        />
+      </div>
+
+      {project.hasPlaceholderMedia && (
+        <p class="placeholder-badge mt-4 rounded-xl px-4 py-3 text-xs leading-relaxed sm:text-sm">
+          {project.placeholderNote}
+        </p>
+      )}
+
+      <!-- Metadata & Metrics Grid -->
+      <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="card-surface rounded-xl p-5">
+          <p class="font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">My Role</p>
+          <p class="mt-1.5 text-sm font-bold text-ink">{project.role}</p>
+        </div>
+
+        {project.metrics.map((metric) => (
+          <div class="card-surface rounded-xl p-5">
+            <p class="font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">
+              {metric.label}
+            </p>
+            <p
+              class:list={[
+                'mt-1.5 text-sm font-bold',
+                metric.isPlaceholder ? 'placeholder-badge inline-block rounded px-2 py-0.5 font-normal' : 'text-ink',
+              ]}
+            >
+              {metric.value}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      <!-- Case Study Narrative -->
+      <div class="mt-12 grid gap-10 lg:grid-cols-12">
+        <div class="space-y-10 lg:col-span-8">
+          <section aria-labelledby="problem-heading">
+            <h2 id="problem-heading" class="text-2xl font-bold text-ink">The Problem</h2>
+            <p class="prose-measure mt-3 text-base leading-relaxed text-ink-secondary">
+              {project.problem}
+            </p>
+          </section>
+
+          <section aria-labelledby="process-heading">
+            <h2 id="process-heading" class="text-2xl font-bold text-ink">My Process</h2>
+            <ol class="mt-4 space-y-4">
+              {project.process.map((step, index) => (
+                <li class="card-surface flex items-start gap-4 rounded-xl p-5">
+                  <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent-soft font-mono text-xs font-bold text-accent">
+                    0{index + 1}
+                  </span>
+                  <p class="text-sm leading-relaxed text-ink-secondary sm:text-base">{step}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <section aria-labelledby="outcome-heading">
+            <h2 id="outcome-heading" class="text-2xl font-bold text-ink">Outcome &amp; Impact</h2>
+            <div class="mt-3 rounded-2xl border border-line bg-accent-soft/60 p-6">
+              <p class="prose-measure text-base leading-relaxed text-ink">
+                {project.outcome}
+              </p>
+            </div>
+          </section>
+        </div>
+
+        <!-- Sticky Sidebar CTA -->
+        <aside class="lg:col-span-4">
+          <div class="card-surface sticky top-24 rounded-2xl p-6">
+            <h2 class="text-lg font-bold text-ink">Need help with a similar project?</h2>
+            <p class="mt-2 text-sm leading-relaxed text-ink-secondary">
+              Whether you need reliable IT support, a Power BI KPI dashboard, or a clean, responsive website, I’d love to hear what you’re working on.
+            </p>
+            <div class="mt-5 flex flex-col gap-2.5">
+              <a href="/#contact" class="btn-primary text-sm">
+                <span>Contact me</span>
+                <Icon name="arrow-right" class="h-4 w-4" />
+              </a>
+              <a
+                href={`mailto:${site.contact.email}`}
+                class="btn-secondary text-sm"
+              >
+                <Icon name="mail" class="h-4 w-4 text-accent" />
+                <span>{site.contact.email}</span>
+              </a>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Project Gallery -->
+      <section aria-labelledby="gallery-heading" class="mt-14 border-t border-line pt-12">
+        <h2 id="gallery-heading" class="text-2xl font-bold text-ink">Project Gallery</h2>
+        <p class="mt-2 text-sm text-ink-secondary">
+          Visual walkthrough and key screens for {project.title}.
+        </p>
+
+        <div class="mt-6 grid gap-6 md:grid-cols-2">
+          {project.gallery.map((item) => (
+            <figure
+              class:list={[
+                'card-surface overflow-hidden rounded-2xl',
+                item.aspect === 'wide' ? 'md:col-span-2' : '',
+              ]}
+            >
+              <ProjectVisual
+                theme={project.visualTheme}
+                title={item.title}
+                image={item.image}
+                alt={item.alt ?? item.title}
+                hasPlaceholder={item.isPlaceholder}
+                compact={item.aspect !== 'wide'}
+              />
+              <figcaption class="p-5">
+                <p class="font-display text-sm font-bold text-ink">{item.title}</p>
+                <p
+                  class:list={[
+                    'mt-1 text-xs leading-relaxed',
+                    item.isPlaceholder ? 'text-ink-muted' : 'text-ink-secondary',
+                  ]}
+                >
+                  {item.caption}
+                </p>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <!-- Next Project Navigation -->
+      <nav
+        aria-label="Next case study"
+        class="mt-14 flex flex-col items-start justify-between gap-4 rounded-2xl border border-line bg-surface p-6 sm:flex-row sm:items-center"
+      >
+        <div>
+          <p class="font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">
+            Next Case Study
+          </p>
+          <p class="mt-1 font-display text-xl font-bold text-ink">{nextProject.title}</p>
+        </div>
+        <a href={`/projects/${nextProject.slug}`} class="btn-secondary text-sm">
+          <span>Explore project</span>
+          <Icon name="arrow-right" class="h-4 w-4" />
+        </a>
+      </nav>
+    </div>
+  </article>
+</BaseLayout>

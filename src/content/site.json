@@ -1,0 +1,79 @@
+{
+  "name": "Bossman Owusu Amoako",
+  "shortName": "Bossman",
+  "role": "IT Support & Website Designer / Developer",
+  "oneLinePitch": "I keep business IT running smoothly, turn operational data into clear Power BI insights, and build fast, responsive websites.",
+  "heroSummary": "Based in Accra, Ghana, I combine hands-on IT support, Microsoft 365 & Windows administration, Power BI reporting, and responsive web design to help organizations stay reliable, informed, and visible online.",
+  "location": "Accra, Ghana",
+  "availability": "Open to freelance web projects, full-time IT support roles, and remote collaboration.",
+  "availabilityShort": "Available for freelance, full-time & remote",
+  "bio": [
+    "I am an IT Support Officer, Website Designer/Developer, and Computer Science graduate with hands-on experience keeping daily business operations running without friction. From first-line help-desk troubleshooting, hardware and software rollouts, Windows & Microsoft 365 environments, and Active Directory basics to network diagnostics and clear incident documentation, I focus on keeping systems secure, dependable, and easy for teams to use.",
+    "Beyond IT infrastructure, I bring strengths in data analytics and web development. I build interactive Power BI dashboards with DAX and Power Query to turn raw operational records into clear management insights, and I design and develop responsive websites—from Figma wireframes to WordPress and clean HTML, CSS, and SASS builds—that look sharp across desktop, tablet, and mobile.",
+    "Colleagues and clients know me for calm problem-solving, plain-language communication with non-technical users, and thorough documentation that helps teams work faster long after an issue is resolved."
+  ],
+  "values": [
+    {
+      "title": "Calm under pressure",
+      "description": "When systems go down or a deadline is tight, I diagnose methodically, communicate clearly, and restore normal operations quickly.",
+      "icon": "shield"
+    },
+    {
+      "title": "Plain-language support",
+      "description": "Great tech support and great web UX share the same rule: remove jargon so non-technical people feel confident and heard.",
+      "icon": "users"
+    },
+    {
+      "title": "Data & documentation first",
+      "description": "Whether tracking IT incidents or building KPI dashboards, clear records prevent repeat problems and improve decisions.",
+      "icon": "bar-chart"
+    },
+    {
+      "title": "Clean, responsive craft",
+      "description": "Every interface I wireframe or build is tested for clarity, accessibility, and responsiveness on real mobile and desktop screens.",
+      "icon": "code"
+    }
+  ],
+  "funFacts": [
+    {
+      "label": "Based in",
+      "value": "Accra, Ghana (GMT / UTC+0)"
+    },
+    {
+      "label": "Education",
+      "value": "BSc Computer Science (GCTU) & HND Computer Science (ATU)"
+    },
+    {
+      "label": "Outside of tech",
+      "value": "[PLACEHOLDER: Add a favorite hobby, sport, music genre, or weekend interest]",
+      "isPlaceholder": true
+    },
+    {
+      "label": "Currently exploring",
+      "value": "[PLACEHOLDER: Add a tool, certification, or side project you are currently learning]",
+      "isPlaceholder": true
+    }
+  ],
+  "contact": {
+    "email": "ghowusuboss@gmail.com",
+    "phone": "+233 55 737 2750",
+    "phoneHref": "tel:+233557372750",
+    "linkedin": "https://www.linkedin.com/in/bossman-owusu-amoako",
+    "github": "https://github.com/kagawahub",
+    "formAction": "https://formspree.io/f/YOUR_FORMSPREE_ID",
+    "formConfigured": false,
+    "responseNote": "I typically reply within 24 hours. Reach out for IT support roles, Power BI reporting, or a new website."
+  },
+  "seo": {
+    "title": "Bossman Owusu Amoako — IT Support & Website Designer / Developer",
+    "description": "Portfolio of Bossman Owusu Amoako in Accra, Ghana. IT Support Analyst, Power BI dashboard creator, and Website Designer & Developer open to freelance, full-time, and remote work.",
+    "ogImage": "/og-image.png"
+  },
+  "nav": [
+    { "label": "About", "href": "/#about" },
+    { "label": "Work", "href": "/#work" },
+    { "label": "Skills", "href": "/#skills" },
+    { "label": "Experience", "href": "/#experience" },
+    { "label": "Contact", "href": "/#contact" }
+  ]
+}

@@ -4,7 +4,7 @@ import sitemap from '@astrojs/sitemap';
 
 // Update `site` to your final deployed domain (e.g. https://your-domain.com)
 export default defineConfig({
-  site: 'https://kagawahub.github.io',
+  site: 'https://bossmanportfolio-lake.vercel.app',
   output: 'static',
   integrations: [sitemap()],
   vite: {

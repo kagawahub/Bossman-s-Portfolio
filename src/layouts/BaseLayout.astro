@@ -20,8 +20,8 @@ const {
   canonicalPath = Astro.url.pathname,
 } = Astro.props;
 
-const canonicalUrl = new URL(canonicalPath, Astro.site ?? 'https://kagawahub.github.io').href;
-const ogImageUrl = new URL(ogImage, Astro.site ?? 'https://kagawahub.github.io').href;
+const canonicalUrl = new URL(canonicalPath, Astro.site ?? 'https://bossmanportfolio-lake.vercel.app').href;
+const ogImageUrl = new URL(ogImage, Astro.site ?? 'https://bossmanportfolio-lake.vercel.app').href;
 
 const personSchema = {
   '@context': 'https://schema.org',
@@ -29,7 +29,7 @@ const personSchema = {
   name: site.name,
   jobTitle: site.role,
   description: site.oneLinePitch,
-  url: Astro.site?.href ?? 'https://kagawahub.github.io',
+  url: Astro.site?.href ?? 'https://bossmanportfolio-lake.vercel.app',
   email: `mailto:${site.contact.email}`,
   telephone: site.contact.phone,
   address: {

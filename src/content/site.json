@@ -37,11 +37,15 @@
   "funFacts": [
     {
       "label": "Based in",
-      "value": "Accra, Ghana (GMT / UTC+0)"
+      "value": "Accra, Ghana (GMT / UTC+0)",
+      "featured": true,
+      "icon": "map-pin"
     },
     {
       "label": "Education",
-      "value": "BSc Computer Science - Ghana Communication and Technology University & HND Computer Science - Accra Technical University"
+      "value": "BSc Computer Science - Ghana Communication and Technology University & HND Computer Science - Accra Technical University",
+      "featured": true,
+      "icon": "graduation-cap"
     },
     {
       "label": "Outside of tech",

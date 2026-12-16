@@ -9,7 +9,7 @@
   "availabilityShort": "Available for freelance, permanent & remote roles",
   "bio": [
     "I am an IT Support Officer, Website Developer, and Computer Science graduate with practical experience keeping daily business operations running smoothly. My work spans frontline help desk troubleshooting, hardware and software setup, Windows and Microsoft 365 environments, Active Directory basics, network diagnostics, and clear incident documentation, all focused on keeping systems secure, dependable, and easy for teams to use.",
-    "Beyond IT infrastructure, I bring strengths in data analytics and web development. I build interactive Power BI dashboards with DAX and Power Query to turn raw operational records into clear management insights. I also design and build responsive websites, starting from Figma wireframes through WordPress or clean HTML, CSS, and SASS, so every page works cleanly across desktop, tablet, and mobile.",
+    "Beyond IT infrastructure, I bring strengths in data analytics and web development. I build interactive Power BI dashboards with DAX and Power Query to turn raw operational records into clear management insights. I also design and build responsive websites for individuals and institutions.",
     "Colleagues and clients know me for calm problem solving, clear communication with everyday users who do not have a technical background, and thorough documentation that helps teams work faster long after an issue is resolved."
   ],
   "values": [
@@ -41,17 +41,15 @@
     },
     {
       "label": "Education",
-      "value": "BSc Computer Science (GCTU) & HND Computer Science (ATU)"
+      "value": "BSc Computer Science - Ghana Communication and Technology University & HND Computer Science - Accra Technical University"
     },
     {
       "label": "Outside of tech",
-      "value": "[PLACEHOLDER: Add a favorite hobby, sport, music genre, or weekend interest]",
-      "isPlaceholder": true
+      "value": "Outside of tech, I enjoy discussing God’s Word with others, staying active, cheering on FC Barcelona, and unwinding with Afrobeats, R&B, and chill instrumentals."
     },
     {
       "label": "Currently exploring",
-      "value": "[PLACEHOLDER: Add a tool, certification, or side project you are currently learning]",
-      "isPlaceholder": true
+      "value": "Currently exploring deeper Active Directory administration workflows alongside PowerShell scripting for routine user and asset management."
     }
   ],
   "contact": {

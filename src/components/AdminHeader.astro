@@ -1,0 +1,73 @@
+---
+import { Picture } from 'astro:assets';
+import avatarImg from '../assets/images/bossman-avatar.jpg';
+import Icon from './Icon.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import siteRaw from '@content/site.json';
+import type { SiteData } from '@content/types';
+
+const site = siteRaw as SiteData;
+---
+
+<header class="site-header sticky top-0 z-40">
+  <div class="container-site flex h-18 items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <a
+        href="/"
+        class="group inline-flex items-center gap-2.5 rounded-lg py-1 text-ink transition-colors hover:text-accent"
+        aria-label={`${site.name}, back to portfolio`}
+      >
+        <span class="inline-flex h-9 w-9 shrink-0 overflow-hidden rounded-full border border-line-strong bg-subtle ring-2 ring-accent/20">
+          <Picture
+            src={avatarImg}
+            widths={[40, 80]}
+            sizes="36px"
+            formats={['avif', 'webp']}
+            alt=""
+            loading="eager"
+            decoding="sync"
+            class="h-full w-full object-cover"
+          />
+        </span>
+        <span class="font-display text-base font-bold tracking-tight">
+          {site.shortName}
+        </span>
+      </a>
+
+      <span class="hidden h-5 w-px bg-line sm:inline-block" aria-hidden="true"></span>
+      <span class="hidden rounded-md bg-accent-soft px-2.5 py-1 font-mono text-xs font-semibold text-accent sm:inline-flex items-center gap-1.5">
+        <Icon name="lock" class="h-3.5 w-3.5" />
+        Admin Workspace
+      </span>
+    </div>
+
+    <div class="flex items-center gap-2.5">
+      <span
+        id="admin-user-pill"
+        class="hidden items-center gap-2 rounded-lg border border-line bg-surface px-3 py-1.5 font-mono text-xs text-ink-secondary md:inline-flex"
+      >
+        <span class="availability-dot h-2 w-2 rounded-full" aria-hidden="true"></span>
+        <span id="admin-user-email">Not signed in</span>
+      </span>
+
+      <a
+        href="/"
+        class="inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 py-2 text-xs font-semibold text-ink transition-colors hover:border-accent hover:bg-subtle sm:text-sm"
+      >
+        <Icon name="external-link" class="h-4 w-4 text-accent" />
+        <span class="hidden sm:inline">View site</span>
+      </a>
+
+      <ThemeToggle />
+
+      <button
+        type="button"
+        id="admin-signout-btn"
+        class="hidden items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 py-2 text-xs font-semibold text-ink transition-colors hover:border-red-500/50 hover:text-red-600 sm:text-sm cursor-pointer"
+      >
+        <Icon name="logout" class="h-4 w-4" />
+        <span class="hidden sm:inline">Sign out</span>
+      </button>
+    </div>
+  </div>
+</header>

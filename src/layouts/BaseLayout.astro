@@ -10,6 +10,8 @@ interface Props {
   description?: string;
   ogImage?: string;
   canonicalPath?: string;
+  noindex?: boolean;
+  hideChrome?: boolean;
 }
 
 const site = siteRaw as SiteData;
@@ -18,6 +20,8 @@ const {
   description = site.seo.description,
   ogImage = site.seo.ogImage,
   canonicalPath = Astro.url.pathname,
+  noindex = false,
+  hideChrome = false,
 } = Astro.props;
 
 const canonicalUrl = new URL(canonicalPath, Astro.site ?? 'https://bossmanportfolio-lake.vercel.app').href;
@@ -59,6 +63,7 @@ const personSchema = {
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content={site.name} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="sitemap" href="/sitemap-index.xml" />
@@ -103,11 +108,11 @@ const personSchema = {
   </head>
   <body id="top" class="flex min-h-screen flex-col">
     <a href="#main-content" class="skip-link">Skip to main content</a>
-    <Header />
+    {!hideChrome && <Header />}
     <main id="main-content" class="flex-1">
       <slot />
     </main>
-    <Footer />
+    {!hideChrome && <Footer />}
 
     <script is:inline>
       (() => {

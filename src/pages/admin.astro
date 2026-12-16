@@ -1,0 +1,405 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import AdminHeader from '@components/AdminHeader.astro';
+import AdminSiteTools from '@components/AdminSiteTools.astro';
+import Icon from '@components/Icon.astro';
+import siteRaw from '@content/site.json';
+import type { SiteData } from '@content/types';
+
+const site = siteRaw as SiteData;
+const supabaseUrl = (import.meta.env.PUBLIC_SUPABASE_URL || site.contact.supabaseUrl || '').replace(/\/+$/, '');
+const supabaseKey = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY || site.contact.supabasePublishableKey || '';
+const supabaseTable = site.contact.supabaseTable || 'contact_messages';
+---
+
+<BaseLayout
+  title={`Admin Workspace | ${site.name}`}
+  description="Private portfolio administration workspace."
+  canonicalPath="/admin"
+  noindex
+  hideChrome
+>
+  <AdminHeader />
+
+  <div
+    id="admin-root"
+    data-supabase-url={supabaseUrl}
+    data-supabase-key={supabaseKey}
+    data-supabase-table={supabaseTable}
+    class="container-site py-8 sm:py-10"
+  >
+    <!-- Auth Checking State -->
+    <div id="admin-auth-loading" class="mx-auto max-w-md py-20 text-center">
+      <div class="card-surface rounded-2xl p-8">
+        <p class="font-mono text-xs font-semibold uppercase tracking-wider text-accent">
+          Checking session
+        </p>
+        <p class="mt-2 text-sm text-ink-secondary">Connecting to Supabase Auth...</p>
+      </div>
+    </div>
+
+    <!-- Login View -->
+    <section id="admin-login-view" aria-labelledby="admin-login-heading" class="mx-auto hidden max-w-md py-8 sm:py-14">
+      <div class="card-surface rounded-2xl p-7 sm:p-8">
+        <div class="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-accent-soft text-accent">
+          <Icon name="lock" class="h-5 w-5" />
+        </div>
+
+        <h1 id="admin-login-heading" class="text-2xl font-extrabold tracking-tight text-ink">
+          Admin Sign In
+        </h1>
+        <p class="mt-2 text-sm leading-relaxed text-ink-secondary">
+          Sign in with your Supabase admin credentials to view and manage contact messages.
+        </p>
+
+        <form id="admin-login-form" class="mt-6 space-y-4" novalidate>
+          <div>
+            <label for="admin-email" class="mb-1.5 block text-sm font-semibold text-ink">
+              Email address
+            </label>
+            <input
+              id="admin-email"
+              name="email"
+              type="email"
+              required
+              autocomplete="email"
+              value={site.contact.email}
+              class="w-full rounded-xl border border-line-strong bg-page px-4 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent"
+            />
+          </div>
+
+          <div>
+            <label for="admin-password" class="mb-1.5 block text-sm font-semibold text-ink">
+              Password
+            </label>
+            <input
+              id="admin-password"
+              name="password"
+              type="password"
+              required
+              autocomplete="current-password"
+              placeholder="Enter your password"
+              class="w-full rounded-xl border border-line-strong bg-page px-4 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent"
+            />
+          </div>
+
+          <p
+            id="admin-login-error"
+            role="alert"
+            class="hidden rounded-xl border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-xs font-medium text-red-600"
+          ></p>
+
+          <button type="submit" id="admin-login-btn" class="btn-primary w-full cursor-pointer disabled:opacity-60">
+            <Icon name="lock" class="h-4 w-4" />
+            <span>Sign in to workspace</span>
+          </button>
+        </form>
+
+        <div class="mt-6 border-t border-line pt-4 text-center">
+          <a href="/" class="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-secondary hover:text-accent">
+            <Icon name="arrow-left" class="h-3.5 w-3.5" />
+            <span>Back to portfolio</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Authenticated Workspace -->
+    <div id="admin-dashboard-view" class="hidden space-y-6">
+      <!-- Page Title + Modular Tab Bar -->
+      <div class="flex flex-col gap-4 border-b border-line pb-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-accent">
+            Portfolio Control Center
+          </p>
+          <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+            Welcome back, {site.shortName}
+          </h1>
+        </div>
+
+        <div role="tablist" aria-label="Admin sections" class="flex items-center gap-1">
+          <button
+            type="button"
+            role="tab"
+            aria-selected="true"
+            data-admin-tab="messages"
+            class="inline-flex items-center gap-2 border-b-2 border-accent px-4 py-2 text-sm font-semibold text-accent transition-colors cursor-pointer"
+          >
+            <Icon name="inbox" class="h-4 w-4" />
+            <span>Messages</span>
+            <span
+              id="tab-unread-badge"
+              class="hidden rounded-full bg-accent px-2 py-0.5 font-mono text-[11px] font-bold text-accent-contrast"
+            >
+              0
+            </span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-admin-tab="tools"
+            class="inline-flex items-center gap-2 border-b-2 border-transparent px-4 py-2 text-sm font-semibold text-ink-secondary transition-colors hover:text-ink cursor-pointer"
+          >
+            <Icon name="sliders" class="h-4 w-4" />
+            <span>Site Tools</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Panel 1: Messages Inbox -->
+      <section data-admin-panel="messages" aria-label="Contact Messages Inbox" class="space-y-6">
+        <!-- KPI Summary Strip -->
+        <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <button
+            type="button"
+            data-kpi-filter="all"
+            class="card-surface card-interactive rounded-xl p-4 text-left cursor-pointer sm:p-5"
+          >
+            <p class="font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">Total</p>
+            <p id="kpi-total" class="mt-1.5 font-display text-3xl font-extrabold text-ink">0</p>
+            <p class="mt-1 text-xs text-ink-secondary">All submissions</p>
+          </button>
+
+          <button
+            type="button"
+            data-kpi-filter="new"
+            class="card-surface card-interactive rounded-xl p-4 text-left cursor-pointer sm:p-5"
+          >
+            <p class="font-mono text-xs font-semibold uppercase tracking-wider text-accent">Unread (New)</p>
+            <p id="kpi-new" class="mt-1.5 font-display text-3xl font-extrabold text-accent">0</p>
+            <p class="mt-1 text-xs text-ink-secondary">Awaiting review</p>
+          </button>
+
+          <button
+            type="button"
+            data-kpi-filter="replied"
+            class="card-surface card-interactive rounded-xl p-4 text-left cursor-pointer sm:p-5"
+          >
+            <p class="font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">Replied</p>
+            <p id="kpi-replied" class="mt-1.5 font-display text-3xl font-extrabold text-ink">0</p>
+            <p class="mt-1 text-xs text-ink-secondary">Followed up</p>
+          </button>
+
+          <button
+            type="button"
+            data-kpi-filter="archived"
+            class="card-surface card-interactive rounded-xl p-4 text-left cursor-pointer sm:p-5"
+          >
+            <p class="font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">Archived</p>
+            <p id="kpi-archived" class="mt-1.5 font-display text-3xl font-extrabold text-ink">0</p>
+            <p class="mt-1 text-xs text-ink-secondary">Closed threads</p>
+          </button>
+        </div>
+
+        <!-- Toolbar: Search, Status Pills, Sort, Refresh, Export CSV -->
+        <div class="card-surface rounded-2xl p-4">
+          <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div class="relative flex-1 lg:max-w-sm">
+              <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted">
+                <Icon name="search" class="h-4 w-4" />
+              </span>
+              <input
+                id="inbox-search"
+                type="search"
+                placeholder="Search sender, email, topic, or notes..."
+                class="w-full rounded-xl border border-line-strong bg-page py-2 pl-10 pr-4 text-sm text-ink placeholder:text-ink-muted focus:border-accent"
+              />
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by status">
+                <button type="button" data-status-filter="all" class="rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer">All</button>
+                <button type="button" data-status-filter="new" class="rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer">New</button>
+                <button type="button" data-status-filter="read" class="rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer">Read</button>
+                <button type="button" data-status-filter="replied" class="rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer">Replied</button>
+                <button type="button" data-status-filter="archived" class="rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer">Archived</button>
+              </div>
+
+              <select
+                id="inbox-sort"
+                aria-label="Sort messages"
+                class="rounded-lg border border-line-strong bg-page px-3 py-1.5 text-xs font-semibold text-ink focus:border-accent"
+              >
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+              </select>
+
+              <button
+                type="button"
+                id="inbox-refresh-btn"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-accent hover:bg-subtle cursor-pointer disabled:opacity-60"
+              >
+                <Icon name="refresh" class="h-3.5 w-3.5 text-accent" />
+                <span>Refresh</span>
+              </button>
+
+              <button
+                type="button"
+                id="inbox-export-btn"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-accent hover:bg-subtle cursor-pointer"
+              >
+                <Icon name="download" class="h-3.5 w-3.5 text-accent" />
+                <span>Export CSV</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <p id="inbox-banner" role="status" aria-live="polite" class="hidden rounded-xl px-4 py-3 text-sm font-medium"></p>
+
+        <!-- Master / Detail Split View -->
+        <div class="grid items-start gap-6 lg:grid-cols-12">
+          <!-- Left: Message List -->
+          <div class="space-y-3 lg:col-span-5">
+            <div class="flex items-center justify-between px-1">
+              <h2 class="font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                Inbox Threads
+              </h2>
+              <span id="inbox-list-count" class="font-mono text-xs text-ink-muted">0 messages</span>
+            </div>
+            <div id="inbox-list" class="max-h-[38rem] space-y-2.5 overflow-y-auto pr-1"></div>
+          </div>
+
+          <!-- Right: Message Detail Reader -->
+          <div class="lg:col-span-7">
+            <div id="detail-empty" class="card-surface rounded-2xl p-10 text-center">
+              <div class="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-xl bg-accent-soft text-accent">
+                <Icon name="inbox" class="h-6 w-6" />
+              </div>
+              <p class="mt-3 font-display text-base font-bold text-ink">Select a message to read</p>
+              <p class="mt-1 text-sm text-ink-secondary">
+                Choose any inquiry on the left to reply, update its status, or add private follow-up notes.
+              </p>
+            </div>
+
+            <div id="detail-content" class="card-surface hidden rounded-2xl p-6 sm:p-7">
+              <div class="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-5">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2.5">
+                    <h2 id="detail-name" class="text-xl font-extrabold text-ink"></h2>
+                    <span id="detail-status-badge"></span>
+                  </div>
+                  <p id="detail-email" class="mt-1 font-mono text-xs text-ink-secondary"></p>
+                  <p class="mt-2 flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+                    <span id="detail-topic" class="rounded-md bg-subtle px-2.5 py-1 font-medium text-ink"></span>
+                    <span id="detail-date"></span>
+                  </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <a
+                    id="detail-reply-link"
+                    href="#"
+                    class="btn-primary px-3.5 py-2 text-xs"
+                  >
+                    <Icon name="mail" class="h-3.5 w-3.5" />
+                    <span>Reply via Email</span>
+                  </a>
+                  <button
+                    type="button"
+                    id="detail-copy-email"
+                    class="btn-secondary px-3 py-2 text-xs cursor-pointer"
+                  >
+                    <Icon name="copy" class="h-3.5 w-3.5" />
+                    <span>Copy email</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Message Body -->
+              <div class="py-6">
+                <p class="font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                  Message
+                </p>
+                <p
+                  id="detail-message"
+                  class="mt-2.5 whitespace-pre-wrap rounded-xl border border-line bg-page p-4 text-sm leading-relaxed text-ink"
+                ></p>
+              </div>
+
+              <!-- Status Controls -->
+              <div class="border-t border-line pt-5">
+                <p class="mb-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                  Update Status
+                </p>
+                <div class="flex flex-wrap gap-2" role="group" aria-label="Change message status">
+                  <button type="button" data-set-status="new" class="rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer">New</button>
+                  <button type="button" data-set-status="read" class="rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer">Read</button>
+                  <button type="button" data-set-status="replied" class="rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer">Replied</button>
+                  <button type="button" data-set-status="archived" class="rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer">Archived</button>
+                </div>
+              </div>
+
+              <!-- Private Follow-Up Notes -->
+              <div class="mt-6 border-t border-line pt-5">
+                <label for="detail-notes" class="block font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                  Private Admin Notes
+                </label>
+                <textarea
+                  id="detail-notes"
+                  rows="3"
+                  maxlength="5000"
+                  placeholder="Add private follow-up notes, quotes sent, or next steps..."
+                  class="mt-2 w-full resize-y rounded-xl border border-line-strong bg-page px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent"
+                ></textarea>
+                <div class="mt-2.5 flex items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    id="detail-save-notes"
+                    class="btn-secondary px-3.5 py-2 text-xs cursor-pointer disabled:opacity-60"
+                  >
+                    <Icon name="check" class="h-3.5 w-3.5 text-accent" />
+                    <span>Save notes</span>
+                  </button>
+                  <span id="detail-notes-feedback" class="font-mono text-xs text-ink-muted"></span>
+                </div>
+              </div>
+
+              <!-- Safe Delete Action -->
+              <div class="mt-6 flex items-center justify-end border-t border-line pt-4">
+                <button
+                  type="button"
+                  id="detail-delete-btn"
+                  class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-ink-muted transition-colors hover:bg-red-500/10 hover:text-red-600 cursor-pointer"
+                >
+                  <Icon name="trash" class="h-3.5 w-3.5" />
+                  <span>Delete message</span>
+                </button>
+
+                <div id="detail-delete-confirm" class="hidden flex items-center gap-2">
+                  <span class="text-xs font-medium text-red-600">Delete permanently?</span>
+                  <button
+                    type="button"
+                    id="detail-delete-yes"
+                    class="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700 cursor-pointer"
+                  >
+                    Yes, delete
+                  </button>
+                  <button
+                    type="button"
+                    id="detail-delete-cancel"
+                    class="rounded-lg border border-line-strong bg-page px-3 py-1.5 text-xs font-semibold text-ink cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel 2: Site Tools & Overview -->
+      <section data-admin-panel="tools" aria-label="Site Tools and Overview" class="hidden">
+        <AdminSiteTools />
+      </section>
+    </div>
+  </div>
+
+  <script>
+    import { initAdminWorkspace } from '../scripts/admin';
+    initAdminWorkspace();
+  </script>
+</BaseLayout>

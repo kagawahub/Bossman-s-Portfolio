@@ -14,8 +14,16 @@ const year = new Date().getFullYear();
       <p class="text-sm text-ink-muted">
         {site.role} · {site.location}
       </p>
-      <p class="text-xs text-ink-muted">
-        &copy; {year} {site.name}. All rights reserved.
+      <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted">
+        <span>&copy; {year} {site.name}. All rights reserved.</span>
+        <span aria-hidden="true">·</span>
+        <a
+          href="/admin"
+          class="inline-flex items-center gap-1 text-ink-muted transition-colors hover:text-accent"
+        >
+          <Icon name="lock" class="h-3 w-3" />
+          <span>Admin</span>
+        </a>
       </p>
     </div>
 

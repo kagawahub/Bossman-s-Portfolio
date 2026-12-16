@@ -1,0 +1,236 @@
+---
+import Icon from './Icon.astro';
+import siteRaw from '@content/site.json';
+import projectsRaw from '@content/projects.json';
+import skillsRaw from '@content/skills.json';
+import experienceRaw from '@content/experience.json';
+import testimonialsRaw from '@content/testimonials.json';
+import type {
+  EducationItem,
+  ExperienceItem,
+  ProjectItem,
+  SiteData,
+  SkillGroup,
+  TestimonialItem,
+} from '@content/types';
+
+const site = siteRaw as SiteData;
+const projects = projectsRaw as ProjectItem[];
+const skills = skillsRaw as SkillGroup[];
+const experience = experienceRaw as { work: ExperienceItem[]; education: EducationItem[] };
+const testimonials = testimonialsRaw as TestimonialItem[];
+
+const supabaseProjectRef = (() => {
+  try {
+    const host = new URL(site.contact.supabaseUrl).hostname;
+    return host.split('.')[0] ?? '';
+  } catch {
+    return '';
+  }
+})();
+
+const placeholderTasks: { area: string; detail: string; file: string }[] = [];
+
+projects.forEach((project) => {
+  if (project.hasPlaceholderMedia) {
+    placeholderTasks.push({
+      area: `Project Media: ${project.title}`,
+      detail: 'Add real screenshots in public/images/projects/ and link them in gallery.',
+      file: 'src/content/projects.json',
+    });
+  }
+  const placeholderMetrics = project.metrics.filter((m) => m.isPlaceholder);
+  if (placeholderMetrics.length > 0) {
+    placeholderTasks.push({
+      area: `Project Metrics: ${project.title}`,
+      detail: `Fill in ${placeholderMetrics.map((m) => m.label).join(', ')}.`,
+      file: 'src/content/projects.json',
+    });
+  }
+});
+
+const placeholderTestimonials = testimonials.filter((t) => t.isPlaceholder).length;
+if (placeholderTestimonials > 0) {
+  placeholderTasks.push({
+    area: `Testimonials (${placeholderTestimonials} remaining)`,
+    detail: 'Replace sample quotes with approved colleague or client endorsements.',
+    file: 'src/content/testimonials.json',
+  });
+}
+
+const quickLinks = [
+  {
+    label: 'Supabase Table Editor',
+    description: 'Inspect or export raw rows in contact_messages.',
+    href: supabaseProjectRef
+      ? `https://supabase.com/dashboard/project/${supabaseProjectRef}/editor`
+      : 'https://supabase.com/dashboard',
+    icon: 'inbox' as const,
+  },
+  {
+    label: 'Supabase Auth Users',
+    description: 'Manage your admin account, password, or sign-up lock.',
+    href: supabaseProjectRef
+      ? `https://supabase.com/dashboard/project/${supabaseProjectRef}/auth/users`
+      : 'https://supabase.com/dashboard',
+    icon: 'lock' as const,
+  },
+  {
+    label: 'GitHub Repository',
+    description: 'Edit JSON content files directly or review commits.',
+    href: 'https://github.com/kagawahub/Bossman-s-Portfolio',
+    icon: 'github' as const,
+  },
+  {
+    label: 'Vercel Dashboard',
+    description: 'Check deployments, domains, and build logs.',
+    href: 'https://vercel.com/dashboard',
+    icon: 'external-link' as const,
+  },
+  {
+    label: 'Public CV (PDF)',
+    description: 'Preview the live resume.pdf visitors download.',
+    href: '/resume.pdf',
+    icon: 'download' as const,
+  },
+  {
+    label: 'Live Sitemap',
+    description: 'Verify indexed routes (excludes /admin).',
+    href: '/sitemap-index.xml',
+    icon: 'code' as const,
+  },
+];
+
+const futureModules = [
+  {
+    title: 'Projects & Case Studies CMS',
+    description: 'Add, reorder, or publish new portfolio case studies and upload project screenshots directly to Supabase Storage.',
+    status: 'Planned module',
+  },
+  {
+    title: 'Testimonials Approval Queue',
+    description: 'Collect client endorsements through a private link and toggle them live on your home page.',
+    status: 'Planned module',
+  },
+  {
+    title: 'Availability & Banner Switch',
+    description: 'Flip your availability badge between Open, Limited, and Booked without redeploying.',
+    status: 'Planned module',
+  },
+];
+---
+
+<div class="space-y-8">
+  <!-- Portfolio Content Snapshot -->
+  <div>
+    <h2 class="text-lg font-bold text-ink">Portfolio Snapshot</h2>
+    <p class="mt-1 text-sm text-ink-secondary">
+      Live overview of your published portfolio sections and content inventory.
+    </p>
+    <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="card-surface rounded-xl p-5">
+        <p class="font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">Projects</p>
+        <p class="mt-1.5 font-display text-3xl font-extrabold text-ink">{projects.length}</p>
+        <p class="mt-1 text-xs text-ink-secondary">Published case studies</p>
+      </div>
+      <div class="card-surface rounded-xl p-5">
+        <p class="font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">Skill Groups</p>
+        <p class="mt-1.5 font-display text-3xl font-extrabold text-ink">{skills.length}</p>
+        <p class="mt-1 text-xs text-ink-secondary">
+          {skills.reduce((sum, g) => sum + g.items.length, 0)} skills listed
+        </p>
+      </div>
+      <div class="card-surface rounded-xl p-5">
+        <p class="font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">Experience</p>
+        <p class="mt-1.5 font-display text-3xl font-extrabold text-ink">{experience.work.length}</p>
+        <p class="mt-1 text-xs text-ink-secondary">{experience.education.length} education entries</p>
+      </div>
+      <div class="card-surface rounded-xl p-5">
+        <p class="font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">Placeholders Left</p>
+        <p class="mt-1.5 font-display text-3xl font-extrabold text-accent">{placeholderTasks.length}</p>
+        <p class="mt-1 text-xs text-ink-secondary">Items ready to personalize</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Links Hub -->
+  <div>
+    <h2 class="text-lg font-bold text-ink">Quick Links</h2>
+    <p class="mt-1 text-sm text-ink-secondary">
+      Jump directly to the platforms powering your portfolio.
+    </p>
+    <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {quickLinks.map((item) => (
+        <a
+          href={item.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="card-surface card-interactive group flex items-start gap-3.5 rounded-xl p-4"
+        >
+          <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
+            <Icon name={item.icon} class="h-5 w-5" />
+          </span>
+          <div class="min-w-0">
+            <p class="font-display text-sm font-bold text-ink group-hover:text-accent">{item.label}</p>
+            <p class="mt-1 text-xs leading-relaxed text-ink-secondary">{item.description}</p>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+
+  <!-- Remaining Content Checklist -->
+  <div class="card-surface rounded-2xl p-5 sm:p-6">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 class="text-lg font-bold text-ink">Portfolio Polish Checklist</h2>
+        <p class="mt-1 text-sm text-ink-secondary">
+          Remaining placeholder slots detected in your content files.
+        </p>
+      </div>
+      <span class="rounded-full bg-accent-soft px-3 py-1 font-mono text-xs font-semibold text-accent">
+        {placeholderTasks.length} remaining
+      </span>
+    </div>
+
+    {placeholderTasks.length === 0 ? (
+      <p class="availability-pill mt-4 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium">
+        <Icon name="check" class="h-4 w-4" />
+        <span>All portfolio placeholders are filled in!</span>
+      </p>
+    ) : (
+      <ul class="mt-5 divide-y divide-line">
+        {placeholderTasks.map((task) => (
+          <li class="flex flex-col gap-1.5 py-3.5 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p class="text-sm font-semibold text-ink">{task.area}</p>
+              <p class="text-xs text-ink-secondary">{task.detail}</p>
+            </div>
+            <code class="w-fit rounded-md bg-subtle px-2.5 py-1 font-mono text-xs text-ink-secondary">
+              {task.file}
+            </code>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+
+  <!-- Future Expandable Modules -->
+  <div>
+    <h2 class="text-lg font-bold text-ink">Workspace Expansion Slots</h2>
+    <p class="mt-1 text-sm text-ink-secondary">
+      This admin page is tab-based so new tools can be added cleanly as your portfolio grows.
+    </p>
+    <div class="mt-4 grid gap-4 md:grid-cols-3">
+      {futureModules.map((mod) => (
+        <div class="rounded-xl border border-dashed border-line-strong bg-surface/60 p-5">
+          <span class="inline-block rounded-md bg-subtle px-2.5 py-0.5 font-mono text-[11px] font-semibold text-ink-muted">
+            {mod.status}
+          </span>
+          <h3 class="mt-2.5 text-base font-bold text-ink">{mod.title}</h3>
+          <p class="mt-1.5 text-xs leading-relaxed text-ink-secondary">{mod.description}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</div>

@@ -70,7 +70,15 @@ The contact form submits directly to the `public.contact_messages` table in Supa
 
 - Database schema & RLS policy: `supabase/contact_messages.sql`
 - Connection config: `contact.supabaseUrl`, `contact.supabasePublishableKey`, and `contact.supabaseTable` in `src/content/site.json` (optionally overridable with `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPABASE_PUBLISHABLE_KEY` env vars).
-- View incoming messages anytime in **Supabase Dashboard → Table Editor → `contact_messages`**.
+- View incoming messages anytime in **Supabase Dashboard → Table Editor → `contact_messages`** or directly inside the built-in **Admin Workspace** at `/admin`.
+
+## Admin Workspace (`/admin`)
+
+The portfolio includes a private, `noindex` admin portal accessible from the subtle **Admin** link in the site footer (or directly at `/admin`):
+
+- **Authentication:** Secured with Supabase Auth (`email` + `password`) and strict Row Level Security policies in `supabase/contact_messages.sql` restricted to `ghowusuboss@gmail.com`.
+- **Messages Inbox:** Live counters (*Total, New, Replied, Archived*), instant search, status filters, 1-click email replies, private follow-up notes (`admin_notes`), safe delete confirmation, and **Export CSV** for Excel / Power BI.
+- **Site Tools:** Live portfolio content snapshot, remaining placeholder checklist, quick links, and modular tabs ready for future admin features.
 
 ## Deploying
 

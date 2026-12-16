@@ -265,6 +265,31 @@
   border-left-color: var(--accent);
 }
 
+/* Admin status pills */
+.badge-status-new {
+  background-color: var(--bg-accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent-ring);
+}
+
+.badge-status-read {
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+}
+
+.badge-status-replied {
+  background-color: var(--status-bg);
+  color: var(--status-text);
+  border: 1px solid var(--status-border);
+}
+
+.badge-status-archived {
+  background-color: var(--bg-page);
+  color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
+}
+
 .portrait-frame {
   box-shadow: var(--shadow-lg);
   border: 1px solid var(--border-subtle);

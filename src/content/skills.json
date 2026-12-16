@@ -2,9 +2,9 @@
   {
     "category": "IT Support & Administration",
     "icon": "shield",
-    "summary": "Reliable day-to-day user support, endpoint lifecycle management, and clear incident documentation.",
+    "summary": "Reliable daily user support, endpoint setup and maintenance, and clear incident documentation.",
     "items": [
-      "First-line Help Desk Support",
+      "Frontline Help Desk Support",
       "Hardware & Software Troubleshooting",
       "Windows Environments",
       "Microsoft 365 & Office Suite",
@@ -21,7 +21,7 @@
       "HTML5, CSS3 & SASS",
       "WordPress Development & Customization",
       "Figma Wireframing & UI Layouts",
-      "Responsive Mobile-First Design",
+      "Responsive Web Design",
       "QA & Usability Testing",
       "Oracle APEX & SQL Web Apps"
     ]
@@ -53,11 +53,11 @@
   {
     "category": "Core Professional Strengths",
     "icon": "users",
-    "summary": "Human-first collaboration honed across corporate IT, education, and customer-facing roles.",
+    "summary": "People focused collaboration built across corporate IT, education, and customer service roles.",
     "items": [
-      "Clear Non-Technical Communication",
+      "Clear User Communication",
       "Calm Structured Troubleshooting",
-      "Teamwork & Cross-Functional Collaboration",
+      "Teamwork & Collaboration",
       "Customer Service Mindset",
       "Punctuality & Reliability",
       "Adaptability & Continuous Learning"

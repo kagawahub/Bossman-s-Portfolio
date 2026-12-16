@@ -192,7 +192,7 @@ const site = siteRaw as SiteData;
           {!site.contact.formConfigured && (
             <p class="placeholder-badge mt-4 rounded-xl px-3.5 py-2.5 text-xs leading-relaxed">
               <strong>[SETUP NOTE]</strong> Until you add your Formspree endpoint in{' '}
-              <code class="font-mono">src/content/site.json</code>, submitting this form automatically opens a pre-filled email draft to{' '}
+              <code class="font-mono">src/content/site.json</code>, submitting this form automatically opens a prefilled email draft to{' '}
               <span class="font-mono">{site.contact.email}</span>.
             </p>
           )}
@@ -238,10 +238,10 @@ const site = siteRaw as SiteData;
       const fallbackEmail = form.dataset.fallbackEmail || '';
 
       if (!isConfigured) {
-        const subject = encodeURIComponent(`[Portfolio] ${topic} — ${name}`);
+        const subject = encodeURIComponent(`[Portfolio] ${topic} (${name})`);
         const body = encodeURIComponent(`Hi Bossman,\n\n${message}\n\nBest regards,\n${name}\n${email}`);
         window.location.href = `mailto:${fallbackEmail}?subject=${subject}&body=${body}`;
-        showStatus('Opening your email app with your message pre-filled. You can also email directly anytime.');
+        showStatus('Opening your email app with your message prefilled. You can also email directly anytime.');
         return;
       }
 

@@ -3,19 +3,19 @@
     "slug": "kpi-review-analysis",
     "title": "KPI Review Analysis Dashboard",
     "category": "Data Analytics · Power BI",
-    "year": "2025 – 2026",
+    "year": "2025 to 2026",
     "organization": "Operational Reporting Initiative",
     "summary": "Interactive Power BI dashboards built with DAX measures and Power Query to turn raw operational records into clear performance trends for management decisions.",
     "tags": ["Power BI", "DAX", "Power Query", "Excel", "Data Visualization"],
     "role": "BI Developer & Data Analyst",
-    "problem": "Operational metrics lived across scattered spreadsheets and manual reports, making it slow for decision-makers to spot performance trends, compare periods, or drill into underperforming indicators.",
+    "problem": "Operational metrics lived across scattered spreadsheets and manual reports, making it slow for managers to spot performance trends, compare periods, or dig into underperforming indicators.",
     "process": [
-      "Audited source operational files and standardized inconsistent columns using automated Power Query transformation pipelines.",
-      "Modeled relationships and authored reusable DAX measures to calculate KPI targets, variances, and period-over-period trends.",
-      "Designed a clean, scannable Power BI dashboard layout with intuitive filters so non-technical stakeholders could inspect performance at a glance.",
-      "Validated figures against baseline Excel records to ensure stakeholders could trust every chart during review meetings."
+      "Audited source operational files and standardized inconsistent columns using automated Power Query transformation steps.",
+      "Modeled relationships and wrote reusable DAX measures to calculate KPI targets, variances, and trends across reporting periods.",
+      "Designed a clean Power BI dashboard layout with clear filters so every stakeholder could inspect performance at a glance.",
+      "Validated figures against baseline Excel records so stakeholders could trust every chart during review meetings."
     ],
-    "outcome": "Replaced manual chart compilation with repeatable, interactive KPI dashboards that make performance trends immediately visible and support faster management decision-making.",
+    "outcome": "Replaced manual chart compilation with repeatable, interactive KPI dashboards that make performance trends immediately visible and support faster management decisions.",
     "metrics": [
       {
         "label": "Core Stack",
@@ -46,13 +46,13 @@
       },
       {
         "title": "Power Query & Data Model",
-        "caption": "[PLACEHOLDER: Add a screenshot of the cleaned Power Query transformation steps or star-schema relationship view.]",
+        "caption": "[PLACEHOLDER: Add a screenshot of the cleaned Power Query transformation steps or star schema relationship view.]",
         "aspect": "standard",
         "isPlaceholder": true
       },
       {
-        "title": "Drill-Down Trend View",
-        "caption": "[PLACEHOLDER: Add a screenshot of the filtered category or period-over-period comparison visual.]",
+        "title": "Detailed Trend View",
+        "caption": "[PLACEHOLDER: Add a screenshot of the filtered category or period comparison visual.]",
         "aspect": "standard",
         "isPlaceholder": true
       }
@@ -62,19 +62,19 @@
     "slug": "gctu-online-voting-system",
     "title": "GCTU Online Voting System",
     "category": "Web Application · Oracle APEX & SQL",
-    "year": "2024 – 2026",
+    "year": "2024 to 2026",
     "organization": "Ghana Communication Technology University",
-    "summary": "A secure, role-based web voting application built with Oracle APEX, SQL, HTML, and CSS to modernize student and institutional electronic elections.",
-    "tags": ["Oracle APEX", "SQL", "HTML", "CSS", "Role-Based Access"],
-    "role": "Full-Stack Student Developer",
-    "problem": "Manual paper-based campus elections require heavy coordination, create long queues, and delay result verification. The university community needed a structured digital workflow that separates administrator controls from verified voter ballots.",
+    "summary": "A secure web voting application with separate admin and voter access, built with Oracle APEX, SQL, HTML, and CSS to modernize student and institutional electronic elections.",
+    "tags": ["Oracle APEX", "SQL", "HTML", "CSS", "Access Control"],
+    "role": "Student Web Developer",
+    "problem": "Manual paper campus elections require heavy coordination, create long queues, and delay result verification. The university community needed a structured digital workflow that separates administrator controls from verified voter ballots.",
     "process": [
-      "Designed the relational SQL schema covering voters, candidates, election cycles, and tamper-resistant vote records.",
-      "Implemented user registration, authentication, and distinct role-based access controls for election administrators and eligible voters.",
+      "Designed the relational SQL schema covering voters, candidates, election cycles, and secure vote records.",
+      "Implemented user registration, authentication, and separate access controls for election administrators and eligible voters.",
       "Built the web interface in Oracle APEX styled with custom HTML and CSS for straightforward ballot casting.",
-      "Added an administrative election-management console with real-time results aggregation and clear visual breakdowns."
+      "Added an administrative election management console with live results aggregation and clear visual breakdowns."
     ],
-    "outcome": "Delivered an end-to-end electronic voting web application demonstrating secure registration, authenticated role separation, streamlined election administration, and transparent results visualization.",
+    "outcome": "Delivered a complete electronic voting web application demonstrating secure registration, authenticated role separation, streamlined election administration, and transparent results visualization.",
     "metrics": [
       {
         "label": "Architecture",
@@ -120,9 +120,9 @@
     "slug": "responsive-web-design",
     "title": "Responsive Websites & Figma Wireframes",
     "category": "Web Design & Development · WordPress & Figma",
-    "year": "2022 – 2025",
+    "year": "2022 to 2025",
     "organization": "GIT Plus Ghana & Adansi Travels",
-    "summary": "User-centered Figma wireframes, WordPress customization, QA testing, and mobile-first responsive refinements across business and travel web interfaces.",
+    "summary": "Practical Figma wireframes, WordPress customization, QA testing, and responsive layout improvements across business and travel websites.",
     "tags": ["WordPress", "Figma", "HTML & CSS", "SASS", "Responsive UI", "QA Testing"],
     "role": "Developer Intern & IT / UI Intern",
     "problem": "Small and growing businesses frequently struggle with websites that break on mobile screens, confusing navigation flows, or unverified layout changes that erode visitor trust.",
@@ -132,7 +132,7 @@
       "Tested interactive features, forms, and page transitions to catch functional bugs and usability snags prior to release.",
       "Refined breakpoints and CSS/SASS spacing so pages adapted cleanly across desktop, tablet, and mobile devices."
     ],
-    "outcome": "Shipped cleaner, mobile-friendly layouts backed by structured wireframes and practical QA checks—giving non-technical teams websites that are easier to navigate and maintain.",
+    "outcome": "Shipped cleaner, responsive layouts backed by structured wireframes and practical QA checks, giving teams websites that are easier to navigate and maintain.",
     "metrics": [
       {
         "label": "Design & Build",
@@ -144,7 +144,7 @@
       },
       {
         "label": "Featured Live Sites",
-        "value": "[PLACEHOLDER: Add 1–3 live site links or client names]",
+        "value": "[PLACEHOLDER: Add 1 to 3 live site links or client names]",
         "isPlaceholder": true
       }
     ],
@@ -162,13 +162,13 @@
       },
       {
         "title": "Desktop & Mobile Responsive Check",
-        "caption": "[PLACEHOLDER: Add side-by-side screenshots of a WordPress or custom site across desktop and mobile viewports.]",
+        "caption": "[PLACEHOLDER: Add desktop and mobile screenshots of a WordPress or custom site to show responsive layouts.]",
         "aspect": "standard",
         "isPlaceholder": true
       },
       {
         "title": "QA & Usability Improvements",
-        "caption": "[PLACEHOLDER: Add a before/after UI screenshot or brief summary of key usability fixes you shipped.]",
+        "caption": "[PLACEHOLDER: Add a comparison UI screenshot or brief summary of key usability fixes you shipped.]",
         "aspect": "standard",
         "isPlaceholder": true
       }

@@ -3,14 +3,14 @@
   "shortName": "Bossman",
   "role": "IT Support & Website Developer",
   "oneLinePitch": "I keep business IT running smoothly, turn operational data into clear Power BI insights, and build fast, responsive websites.",
-  "heroSummary": "Based in Accra, Ghana, I combine hands-on IT support, Microsoft 365 & Windows administration, Power BI reporting, and responsive web design to help organizations stay reliable, informed, and visible online.",
+  "heroSummary": "Based in Accra, Ghana, I combine practical IT support, Microsoft 365 and Windows administration, Power BI reporting, and responsive web development to help organizations stay reliable, informed, and visible online.",
   "location": "Accra, Ghana",
-  "availability": "Open to freelance web projects, full-time IT support roles, and remote collaboration.",
-  "availabilityShort": "Available for freelance, full-time & remote",
+  "availability": "Open to freelance web projects, permanent IT support roles, and remote collaboration.",
+  "availabilityShort": "Available for freelance, permanent & remote roles",
   "bio": [
-    "I am an IT Support Officer, Website Designer/Developer, and Computer Science graduate with hands-on experience keeping daily business operations running without friction. From first-line help-desk troubleshooting, hardware and software rollouts, Windows & Microsoft 365 environments, and Active Directory basics to network diagnostics and clear incident documentation, I focus on keeping systems secure, dependable, and easy for teams to use.",
-    "Beyond IT infrastructure, I bring strengths in data analytics and web development. I build interactive Power BI dashboards with DAX and Power Query to turn raw operational records into clear management insights, and I design and develop responsive websites—from Figma wireframes to WordPress and clean HTML, CSS, and SASS builds—that look sharp across desktop, tablet, and mobile.",
-    "Colleagues and clients know me for calm problem-solving, plain-language communication with non-technical users, and thorough documentation that helps teams work faster long after an issue is resolved."
+    "I am an IT Support Officer, Website Developer, and Computer Science graduate with practical experience keeping daily business operations running smoothly. My work spans frontline help desk troubleshooting, hardware and software setup, Windows and Microsoft 365 environments, Active Directory basics, network diagnostics, and clear incident documentation, all focused on keeping systems secure, dependable, and easy for teams to use.",
+    "Beyond IT infrastructure, I bring strengths in data analytics and web development. I build interactive Power BI dashboards with DAX and Power Query to turn raw operational records into clear management insights. I also design and build responsive websites, starting from Figma wireframes through WordPress or clean HTML, CSS, and SASS, so every page works cleanly across desktop, tablet, and mobile.",
+    "Colleagues and clients know me for calm problem solving, clear communication with everyday users who do not have a technical background, and thorough documentation that helps teams work faster long after an issue is resolved."
   ],
   "values": [
     {
@@ -19,8 +19,8 @@
       "icon": "shield"
     },
     {
-      "title": "Plain-language support",
-      "description": "Great tech support and great web UX share the same rule: remove jargon so non-technical people feel confident and heard.",
+      "title": "Clear, simple communication",
+      "description": "Good tech support and good web design share the same rule: skip the jargon so everyday users feel confident and heard.",
       "icon": "users"
     },
     {
@@ -65,8 +65,8 @@
     "responseNote": "I typically reply within 24 hours. Reach out for IT support roles, Power BI reporting, or a new website."
   },
   "seo": {
-    "title": "Bossman Owusu Amoako — IT Support & Website Developer",
-    "description": "Portfolio of Bossman Owusu Amoako in Accra, Ghana. IT Support Analyst, Power BI dashboard creator, and Website Developer open to freelance, full-time, and remote work.",
+    "title": "Bossman Owusu Amoako | IT Support & Website Developer",
+    "description": "Portfolio of Bossman Owusu Amoako in Accra, Ghana. IT Support Analyst, Power BI dashboard creator, and Website Developer open to freelance, permanent, and remote work.",
     "ogImage": "/og-image.png"
   },
   "nav": [

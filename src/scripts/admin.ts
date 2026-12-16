@@ -98,10 +98,23 @@ export function initAdminWorkspace(): void {
 
   const authLoading = document.getElementById('admin-auth-loading');
   const loginView = document.getElementById('admin-login-view');
+  const setPasswordView = document.getElementById('admin-set-password-view');
   const dashboardView = document.getElementById('admin-dashboard-view');
   const loginForm = document.getElementById('admin-login-form') as HTMLFormElement | null;
+  const loginEmailInput = document.getElementById('admin-email') as HTMLInputElement | null;
   const loginError = document.getElementById('admin-login-error');
+  const loginInfo = document.getElementById('admin-login-info');
   const loginBtn = document.getElementById('admin-login-btn') as HTMLButtonElement | null;
+  const forgotBtn = document.getElementById('admin-forgot-btn') as HTMLButtonElement | null;
+
+  const setPasswordForm = document.getElementById('admin-set-password-form') as HTMLFormElement | null;
+  const setPasswordEmail = document.getElementById('set-password-email');
+  const setPasswordError = document.getElementById('set-password-error');
+  const setPasswordBtn = document.getElementById('set-password-btn') as HTMLButtonElement | null;
+
+  const changePasswordForm = document.getElementById('admin-change-password-form') as HTMLFormElement | null;
+  const changePasswordBtn = document.getElementById('change-password-btn') as HTMLButtonElement | null;
+  const changePasswordStatus = document.getElementById('change-password-status');
 
   const userPill = document.getElementById('admin-user-pill');
   const userEmailEl = document.getElementById('admin-user-email');
@@ -182,6 +195,12 @@ export function initAdminWorkspace(): void {
     return;
   }
 
+  // Capture invite / recovery flow from URL BEFORE Supabase Auth strips hash tokens
+  const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  const searchParams = new URLSearchParams(window.location.search);
+  const initialFlowType = (hashParams.get('type') || searchParams.get('type') || '').toLowerCase();
+  let needsPasswordSetup = initialFlowType === 'invite' || initialFlowType === 'recovery';
+
   const supabase = createClient(supabaseUrl, supabaseKey, {
     auth: {
       persistSession: true,
@@ -236,9 +255,17 @@ export function initAdminWorkspace(): void {
   function setAuthUI(session: Session | null): void {
     if (authLoading) authLoading.classList.add('hidden');
     const signedIn = Boolean(session?.user);
+    const showSetPassword = signedIn && needsPasswordSetup;
+    const showDashboard = signedIn && !needsPasswordSetup;
 
     if (loginView) loginView.classList.toggle('hidden', signedIn);
-    if (dashboardView) dashboardView.classList.toggle('hidden', !signedIn);
+    if (setPasswordView) setPasswordView.classList.toggle('hidden', !showSetPassword);
+    if (dashboardView) dashboardView.classList.toggle('hidden', !showDashboard);
+
+    if (setPasswordEmail && session?.user?.email) {
+      setPasswordEmail.textContent = session.user.email;
+    }
+
     if (signOutBtn) {
       signOutBtn.classList.toggle('hidden', !signedIn);
       signOutBtn.classList.toggle('inline-flex', signedIn);
@@ -853,7 +880,7 @@ export function initAdminWorkspace(): void {
     if (error) {
       const hint =
         error.code === '42501' || error.message.toLowerCase().includes('permission')
-          ? 'Access denied. Make sure you ran supabase/contact_messages.sql and signed in as ghowusuboss@gmail.com.'
+          ? 'Access denied. Make sure you ran supabase/admin_access.sql and that your email is listed in public.admin_emails.'
           : error.message;
       showBannerEl(inboxBanner, `Could not load messages: ${hint}`, true);
       return;
@@ -1020,6 +1047,7 @@ export function initAdminWorkspace(): void {
   loginForm?.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (loginError) loginError.classList.add('hidden');
+    if (loginInfo) loginInfo.classList.add('hidden');
 
     const formData = new FormData(loginForm);
     const email = String(formData.get('email') || '').trim();
@@ -1048,9 +1076,127 @@ export function initAdminWorkspace(): void {
     loginForm.reset();
   });
 
+  // Event wiring: Forgot / Set password via email link
+  forgotBtn?.addEventListener('click', async () => {
+    if (loginError) loginError.classList.add('hidden');
+    if (loginInfo) loginInfo.classList.add('hidden');
+
+    const email = (loginEmailInput?.value || '').trim();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      if (loginError) {
+        loginError.textContent = 'Enter your admin email address above first, then click "Forgot / set password?".';
+        loginError.classList.remove('hidden');
+      }
+      loginEmailInput?.focus();
+      return;
+    }
+
+    forgotBtn.setAttribute('disabled', 'true');
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/admin`,
+    });
+    forgotBtn.removeAttribute('disabled');
+
+    if (error) {
+      if (loginError) {
+        loginError.textContent = error.message;
+        loginError.classList.remove('hidden');
+      }
+      return;
+    }
+
+    if (loginInfo) {
+      loginInfo.textContent = `Password setup link sent to ${email}. Check your inbox and spam folder.`;
+      loginInfo.classList.remove('hidden');
+    }
+  });
+
+  // Event wiring: Set password after clicking invite or reset link
+  setPasswordForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (setPasswordError) setPasswordError.classList.add('hidden');
+
+    const formData = new FormData(setPasswordForm);
+    const password = String(formData.get('password') || '');
+    const confirm = String(formData.get('confirm') || '');
+
+    if (password.length < 8) {
+      if (setPasswordError) {
+        setPasswordError.textContent = 'Password must be at least 8 characters long.';
+        setPasswordError.classList.remove('hidden');
+      }
+      return;
+    }
+
+    if (password !== confirm) {
+      if (setPasswordError) {
+        setPasswordError.textContent = 'Passwords do not match.';
+        setPasswordError.classList.remove('hidden');
+      }
+      return;
+    }
+
+    setPasswordBtn?.setAttribute('disabled', 'true');
+    const { data, error } = await supabase.auth.updateUser({ password });
+    setPasswordBtn?.removeAttribute('disabled');
+
+    if (error) {
+      if (setPasswordError) {
+        setPasswordError.textContent = error.message;
+        setPasswordError.classList.remove('hidden');
+      }
+      return;
+    }
+
+    needsPasswordSetup = false;
+    setPasswordForm.reset();
+    if (window.location.hash || window.location.search) {
+      window.history.replaceState(null, '', '/admin');
+    }
+
+    const { data: sessionData } = await supabase.auth.getSession();
+    setAuthUI(sessionData.session);
+    if (data.user) {
+      await Promise.all([loadMessages(), loadVisits()]);
+      showBannerEl(inboxBanner, 'Password saved! You can now sign in anytime with your email and password.');
+    }
+  });
+
+  // Event wiring: Change password inside Site Tools
+  changePasswordForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    showBannerEl(changePasswordStatus, '');
+
+    const formData = new FormData(changePasswordForm);
+    const password = String(formData.get('password') || '');
+    const confirm = String(formData.get('confirm') || '');
+
+    if (password.length < 8) {
+      showBannerEl(changePasswordStatus, 'Password must be at least 8 characters long.', true);
+      return;
+    }
+    if (password !== confirm) {
+      showBannerEl(changePasswordStatus, 'Passwords do not match.', true);
+      return;
+    }
+
+    changePasswordBtn?.setAttribute('disabled', 'true');
+    const { error } = await supabase.auth.updateUser({ password });
+    changePasswordBtn?.removeAttribute('disabled');
+
+    if (error) {
+      showBannerEl(changePasswordStatus, `Could not update password: ${error.message}`, true);
+      return;
+    }
+
+    changePasswordForm.reset();
+    showBannerEl(changePasswordStatus, 'Password updated successfully.');
+  });
+
   // Event wiring: Sign out
   signOutBtn?.addEventListener('click', async () => {
     await supabase.auth.signOut();
+    needsPasswordSetup = false;
     messages = [];
     visits = [];
     selectedId = null;
@@ -1160,16 +1306,19 @@ export function initAdminWorkspace(): void {
   });
 
   // Initialize auth state and load both messages and visitor analytics when signed in
-  supabase.auth.onAuthStateChange((_event, session) => {
+  supabase.auth.onAuthStateChange((event, session) => {
+    if (event === 'PASSWORD_RECOVERY') {
+      needsPasswordSetup = true;
+    }
     setAuthUI(session);
-    if (session?.user) {
+    if (session?.user && !needsPasswordSetup) {
       void Promise.all([loadMessages(), loadVisits()]);
     }
   });
 
   void supabase.auth.getSession().then(({ data }) => {
     setAuthUI(data.session);
-    if (data.session?.user) {
+    if (data.session?.user && !needsPasswordSetup) {
       void Promise.all([loadMessages(), loadVisits()]);
     }
   });

@@ -65,15 +65,24 @@ const supabaseVisitsTable = site.contact.supabaseVisitsTable || 'site_visits';
               type="email"
               required
               autocomplete="email"
-              value={site.contact.email}
+              placeholder="you@example.com"
               class="w-full rounded-xl border border-line-strong bg-page px-4 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent"
             />
           </div>
 
           <div>
-            <label for="admin-password" class="mb-1.5 block text-sm font-semibold text-ink">
-              Password
-            </label>
+            <div class="mb-1.5 flex items-center justify-between gap-2">
+              <label for="admin-password" class="block text-sm font-semibold text-ink">
+                Password
+              </label>
+              <button
+                type="button"
+                id="admin-forgot-btn"
+                class="text-xs font-semibold text-accent hover:underline cursor-pointer"
+              >
+                Forgot / set password?
+              </button>
+            </div>
             <input
               id="admin-password"
               name="password"
@@ -91,6 +100,13 @@ const supabaseVisitsTable = site.contact.supabaseVisitsTable || 'site_visits';
             class="hidden rounded-xl border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-xs font-medium text-red-600"
           ></p>
 
+          <p
+            id="admin-login-info"
+            role="status"
+            aria-live="polite"
+            class="availability-pill hidden rounded-xl px-3.5 py-2.5 text-xs font-medium"
+          ></p>
+
           <button type="submit" id="admin-login-btn" class="btn-primary w-full cursor-pointer disabled:opacity-60">
             <Icon name="lock" class="h-4 w-4" />
             <span>Sign in to workspace</span>
@@ -106,6 +122,67 @@ const supabaseVisitsTable = site.contact.supabaseVisitsTable || 'site_visits';
       </div>
     </section>
 
+    <!-- Set Password View (for Supabase Invite & Password Reset links) -->
+    <section id="admin-set-password-view" aria-labelledby="set-password-heading" class="mx-auto hidden max-w-md py-8 sm:py-14">
+      <div class="card-surface rounded-2xl p-7 sm:p-8">
+        <div class="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-accent-soft text-accent">
+          <Icon name="shield" class="h-5 w-5" />
+        </div>
+
+        <h1 id="set-password-heading" class="text-2xl font-extrabold tracking-tight text-ink">
+          Set Your Password
+        </h1>
+        <p class="mt-2 text-sm leading-relaxed text-ink-secondary">
+          Choose a strong password for <strong id="set-password-email" class="text-ink">your account</strong> so you can sign in to the Admin Workspace anytime.
+        </p>
+
+        <form id="admin-set-password-form" class="mt-6 space-y-4" novalidate>
+          <div>
+            <label for="new-password" class="mb-1.5 block text-sm font-semibold text-ink">
+              New password
+            </label>
+            <input
+              id="new-password"
+              name="password"
+              type="password"
+              required
+              minlength="8"
+              autocomplete="new-password"
+              placeholder="At least 8 characters"
+              class="w-full rounded-xl border border-line-strong bg-page px-4 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent"
+            />
+          </div>
+
+          <div>
+            <label for="confirm-password" class="mb-1.5 block text-sm font-semibold text-ink">
+              Confirm password
+            </label>
+            <input
+              id="confirm-password"
+              name="confirm"
+              type="password"
+              required
+              minlength="8"
+              autocomplete="new-password"
+              placeholder="Re-enter your password"
+              class="w-full rounded-xl border border-line-strong bg-page px-4 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent"
+            />
+          </div>
+
+          <p
+            id="set-password-error"
+            role="alert"
+            class="hidden rounded-xl border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-xs font-medium text-red-600"
+          ></p>
+
+          <button type="submit" id="set-password-btn" class="btn-primary w-full cursor-pointer disabled:opacity-60">
+            <Icon name="check" class="h-4 w-4" />
+            <span>Save password &amp; continue</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
     <!-- Authenticated Workspace -->
     <div id="admin-dashboard-view" class="hidden space-y-6">
       <!-- Page Title + Modular Tab Bar -->
@@ -115,7 +192,7 @@ const supabaseVisitsTable = site.contact.supabaseVisitsTable || 'site_visits';
             Portfolio Control Center
           </p>
           <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-            Welcome back, {site.shortName}
+            Admin Dashboard
           </h1>
         </div>
 

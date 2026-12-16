@@ -1,5 +1,3 @@
-import siteData from '../src/content/site.json';
-
 type DeviceType = 'mobile' | 'tablet' | 'desktop';
 
 interface VisitPayload {
@@ -10,6 +8,11 @@ interface VisitPayload {
 }
 
 const VALID_DEVICES = new Set<DeviceType>(['mobile', 'tablet', 'desktop']);
+
+// Public Supabase Data API config (INSERT-only for anon, enforced by Postgres RLS)
+const DEFAULT_SUPABASE_URL = 'https://qaamjxuazpbxjreiykhj.supabase.co';
+const DEFAULT_SUPABASE_KEY = 'sb_publishable_7q8dKVamHIHJJ-BxxMHb7A_fHJFkInw';
+const VISITS_TABLE = 'site_visits';
 
 function getEnv(key: string): string | undefined {
   const proc = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process;
@@ -37,15 +40,36 @@ function decodeGeoHeader(raw: string | null, fallback = 'Unknown', maxLen = 120)
   }
 }
 
-export async function POST(request: Request): Promise<Response> {
-  const supabaseUrl = (getEnv('PUBLIC_SUPABASE_URL') || siteData.contact.supabaseUrl || '').replace(/\/+$/, '');
-  const supabaseKey = getEnv('PUBLIC_SUPABASE_PUBLISHABLE_KEY') || siteData.contact.supabasePublishableKey || '';
-  const visitsTable = siteData.contact.supabaseVisitsTable || 'site_visits';
+function extractClientIp(headers: Headers): string {
+  const forwarded = headers.get('x-forwarded-for') || headers.get('x-real-ip') || '';
+  const first = forwarded.split(',')[0]?.trim() || '';
+  return /^[0-9a-fA-F:.]+$/.test(first) ? first : '';
+}
 
-  if (!supabaseUrl || !supabaseKey) {
-    console.error('[api/visit] Missing Supabase configuration');
-    return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
+async function lookupFallbackGeo(ip: string): Promise<{ country: string; city: string; countryCode: string } | null> {
+  if (!ip) return null;
+  try {
+    const res = await fetch(`https://get.geojs.io/v1/ip/geo/${encodeURIComponent(ip)}.json`, {
+      signal: AbortSignal.timeout(1500),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      country?: string;
+      city?: string;
+      country_code?: string;
+    };
+    const code = (data.country_code || '').trim().toUpperCase().slice(0, 8);
+    const country = (data.country || resolveCountryName(code) || 'Unknown').trim().slice(0, 100);
+    const city = (data.city || 'Unknown').trim().slice(0, 120);
+    return { country: country || 'Unknown', city: city || 'Unknown', countryCode: code };
+  } catch {
+    return null;
   }
+}
+
+export async function POST(request: Request): Promise<Response> {
+  const supabaseUrl = (getEnv('PUBLIC_SUPABASE_URL') || DEFAULT_SUPABASE_URL).replace(/\/+$/, '');
+  const supabaseKey = getEnv('PUBLIC_SUPABASE_PUBLISHABLE_KEY') || DEFAULT_SUPABASE_KEY;
 
   let body: VisitPayload;
   try {
@@ -75,16 +99,31 @@ export async function POST(request: Request): Promise<Response> {
     pagePath === '/admin' ||
     pagePath.startsWith('/admin/')
   ) {
-    return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
+    return new Response(JSON.stringify({ ok: false, skipped: true }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+    });
   }
 
-  // Vercel automatically attaches approximate geo headers; IP addresses are never stored.
-  const countryCode = (request.headers.get('x-vercel-ip-country') || '').trim().toUpperCase().slice(0, 8);
-  const country = resolveCountryName(countryCode).slice(0, 100);
-  const city = decodeGeoHeader(request.headers.get('x-vercel-ip-city'), 'Unknown', 120);
+  // Primary: Vercel built-in geo headers (zero latency, no IP stored)
+  let countryCode = (request.headers.get('x-vercel-ip-country') || '').trim().toUpperCase().slice(0, 8);
+  let country = resolveCountryName(countryCode).slice(0, 100);
+  let city = decodeGeoHeader(request.headers.get('x-vercel-ip-city'), 'Unknown', 120);
 
+  // Fallback: fast geo lookup if Vercel headers are absent or city is missing
+  if (!countryCode || country === 'Unknown' || city === 'Unknown') {
+    const ip = extractClientIp(request.headers);
+    const fallback = await lookupFallbackGeo(ip);
+    if (fallback) {
+      if (!countryCode && fallback.countryCode) countryCode = fallback.countryCode;
+      if (country === 'Unknown' && fallback.country !== 'Unknown') country = fallback.country;
+      if (city === 'Unknown' && fallback.city !== 'Unknown') city = fallback.city;
+    }
+  }
+
+  let saved = false;
   try {
-    const upstream = await fetch(`${supabaseUrl}/rest/v1/${visitsTable}`, {
+    const upstream = await fetch(`${supabaseUrl}/rest/v1/${VISITS_TABLE}`, {
       method: 'POST',
       headers: {
         apikey: supabaseKey,
@@ -102,7 +141,9 @@ export async function POST(request: Request): Promise<Response> {
       }),
     });
 
-    if (!upstream.ok) {
+    if (upstream.ok) {
+      saved = true;
+    } else {
       const details = await upstream.text().catch(() => '');
       console.error('[api/visit] Supabase insert failed:', upstream.status, details);
     }
@@ -110,8 +151,8 @@ export async function POST(request: Request): Promise<Response> {
     console.error('[api/visit] Failed to record visit:', error);
   }
 
-  return new Response(null, {
-    status: 204,
-    headers: { 'Cache-Control': 'no-store' },
+  return new Response(JSON.stringify({ ok: saved, country, city, country_code: countryCode }), {
+    status: 200,
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
   });
 }

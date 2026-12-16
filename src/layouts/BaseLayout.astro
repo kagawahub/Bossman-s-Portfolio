@@ -192,7 +192,7 @@ const personSchema = {
             const pagePath = rawPath.length > 1 ? rawPath.replace(/\/+$/, '') : '/';
             if (pagePath === '/admin' || pagePath.startsWith('/admin/')) return;
 
-            const sessionKey = `portfolio_visit:${pagePath}`;
+            const sessionKey = `portfolio_visit_v2:${pagePath}`;
             if (sessionStorage.getItem(sessionKey)) return;
             sessionStorage.setItem(sessionKey, '1');
 

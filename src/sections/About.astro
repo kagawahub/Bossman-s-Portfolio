@@ -60,22 +60,35 @@ const site = siteRaw as SiteData;
 
         <!-- Personal Facts -->
         <div class="rounded-2xl border border-line bg-surface p-5 sm:p-6">
-          <h3 class="mb-4 flex items-center gap-2 text-base font-bold text-ink">
+          <h3 class="mb-5 flex items-center gap-2 text-base font-bold text-ink">
             <Icon name="sparkles" class="h-4.5 w-4.5 text-accent" />
             <span>Quick facts</span>
           </h3>
           <dl class="grid gap-4 sm:grid-cols-2">
             {site.funFacts.map((fact) => (
-              <div class="space-y-1">
-                <dt class="font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                  {fact.label}
+              <div
+                class:list={[
+                  fact.featured
+                    ? 'fact-spotlight rounded-xl p-4 sm:p-5'
+                    : 'rounded-xl border border-line/70 bg-page/60 p-4',
+                ]}
+              >
+                <dt class="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-accent">
+                  {fact.icon && (
+                    <span class="inline-flex h-6 w-6 items-center justify-center rounded-md bg-accent-soft text-accent">
+                      <Icon name={fact.icon} class="h-3.5 w-3.5" />
+                    </span>
+                  )}
+                  <span class:list={[!fact.featured && 'text-ink-muted']}>{fact.label}</span>
                 </dt>
                 <dd
                   class:list={[
-                    'text-sm leading-relaxed',
+                    'mt-2 text-sm leading-relaxed',
                     fact.isPlaceholder
                       ? 'placeholder-badge inline-block rounded-md px-2.5 py-1'
-                      : 'font-medium text-ink',
+                      : fact.featured
+                        ? 'font-medium text-ink'
+                        : 'font-medium text-ink-secondary',
                   ]}
                 >
                   {fact.value}

@@ -250,6 +250,21 @@
   color: var(--placeholder-text);
 }
 
+.fact-spotlight {
+  background: linear-gradient(135deg, var(--bg-accent-soft) 0%, var(--bg-surface) 85%);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--accent);
+  box-shadow: var(--shadow-sm);
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+
+.fact-spotlight:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--border-strong);
+  border-left-color: var(--accent);
+}
+
 .portrait-frame {
   box-shadow: var(--shadow-lg);
   border: 1px solid var(--border-subtle);
@@ -285,6 +300,8 @@
 
   .card-surface,
   .card-interactive:hover,
+  .fact-spotlight,
+  .fact-spotlight:hover,
   .btn-primary,
   .btn-primary:hover,
   .btn-secondary,

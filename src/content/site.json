@@ -45,11 +45,15 @@
     },
     {
       "label": "Outside of tech",
-      "value": "Outside of tech, I enjoy discussing God’s Word with others, staying active, cheering on FC Barcelona, and unwinding with Afrobeats, R&B, and chill instrumentals."
+      "value": "Outside of tech, I enjoy discussing God’s Word with others, staying active, cheering on FC Barcelona, and unwinding with Afrobeats, R&B, and chill instrumentals.",
+      "featured": true,
+      "icon": "heart"
     },
     {
       "label": "Currently exploring",
-      "value": "Currently exploring deeper Active Directory administration workflows alongside PowerShell scripting for routine user and asset management."
+      "value": "Currently exploring deeper Active Directory administration workflows alongside PowerShell scripting for routine user and asset management.",
+      "featured": true,
+      "icon": "compass"
     }
   ],
   "contact": {

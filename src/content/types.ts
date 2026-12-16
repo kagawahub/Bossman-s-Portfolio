@@ -14,6 +14,8 @@ export interface SiteValue {
 export interface FunFact {
   label: string;
   value: string;
+  featured?: boolean;
+  icon?: IconName;
   isPlaceholder?: boolean;
 }
 

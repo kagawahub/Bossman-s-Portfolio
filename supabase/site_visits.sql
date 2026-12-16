@@ -1,5 +1,6 @@
 -- Privacy-friendly visitor analytics table for Bossman Owusu Amoako's Portfolio
--- Stores no IP addresses, cookies, or personal information.
+-- Stores approximate Country & City (resolved from Vercel geo headers) without storing IP addresses or cookies.
+-- Safe to run on both fresh databases and existing site_visits tables.
 -- Run this in Supabase Dashboard -> SQL Editor
 
 create table if not exists public.site_visits (
@@ -13,15 +14,64 @@ create table if not exists public.site_visits (
   ),
   referrer text not null default 'Direct' check (char_length(referrer) <= 200),
   device_type text not null default 'desktop' check (device_type in ('mobile', 'tablet', 'desktop')),
+  country text not null default 'Unknown' check (char_length(country) <= 100),
+  city text not null default 'Unknown' check (char_length(city) <= 120),
+  country_code text not null default '' check (char_length(country_code) <= 8),
   created_at timestamptz not null default now()
 );
 
--- Indexes for fast time-range summaries and top-page aggregation
+-- Upgrade existing site_visits tables safely without losing recorded visits
+alter table public.site_visits
+  add column if not exists country text not null default 'Unknown';
+
+alter table public.site_visits
+  add column if not exists city text not null default 'Unknown';
+
+alter table public.site_visits
+  add column if not exists country_code text not null default '';
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'site_visits_country_len'
+      and conrelid = 'public.site_visits'::regclass
+  ) then
+    alter table public.site_visits
+      add constraint site_visits_country_len
+      check (char_length(country) <= 100);
+  end if;
+
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'site_visits_city_len'
+      and conrelid = 'public.site_visits'::regclass
+  ) then
+    alter table public.site_visits
+      add constraint site_visits_city_len
+      check (char_length(city) <= 120);
+  end if;
+
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'site_visits_country_code_len'
+      and conrelid = 'public.site_visits'::regclass
+  ) then
+    alter table public.site_visits
+      add constraint site_visits_country_code_len
+      check (char_length(country_code) <= 8);
+  end if;
+end $$;
+
+-- Indexes for fast time-range, page, and location queries
 create index if not exists site_visits_created_at_idx
   on public.site_visits (created_at desc);
 
 create index if not exists site_visits_page_path_idx
   on public.site_visits (page_path);
+
+create index if not exists site_visits_location_idx
+  on public.site_visits (country, city);
 
 -- Explicit least-privilege Data API grants
 grant usage on schema public to anon, authenticated;
@@ -50,6 +100,9 @@ create policy "allow_public_visit_insert"
     and left(page_path, 7) <> '/admin/'
     and device_type in ('mobile', 'tablet', 'desktop')
     and char_length(referrer) <= 200
+    and char_length(country) <= 100
+    and char_length(city) <= 120
+    and char_length(country_code) <= 8
   );
 
 -- 2. Admin-only SELECT policy

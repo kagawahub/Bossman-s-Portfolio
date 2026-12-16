@@ -21,7 +21,21 @@ interface SiteVisit {
   page_path: string;
   referrer: string;
   device_type: DeviceType;
+  country?: string;
+  city?: string;
+  country_code?: string;
   created_at: string;
+}
+
+function formatLocation(city?: string, country?: string): string {
+  const cleanCity = (city || '').trim();
+  const cleanCountry = (country || '').trim();
+  const hasCity = Boolean(cleanCity && cleanCity.toLowerCase() !== 'unknown');
+  const hasCountry = Boolean(cleanCountry && cleanCountry.toLowerCase() !== 'unknown');
+  if (hasCity && hasCountry) return `${cleanCity}, ${cleanCountry}`;
+  if (hasCountry) return cleanCountry;
+  if (hasCity) return cleanCity;
+  return 'Unknown';
 }
 
 const STATUS_LABELS: Record<MessageStatus, string> = {
@@ -139,12 +153,16 @@ export function initAdminWorkspace(): void {
   const summaryTotalVisits = document.getElementById('summary-total-visits');
   const summaryUniqueVisitors = document.getElementById('summary-unique-visitors');
   const summaryTodayVisits = document.getElementById('summary-today-visits');
+  const summaryCountriesCount = document.getElementById('summary-countries-count');
   const visitsKpiTotal = document.getElementById('visits-kpi-total');
   const visitsKpiUnique = document.getElementById('visits-kpi-unique');
   const visitsKpiToday = document.getElementById('visits-kpi-today');
   const visitsKpiWeek = document.getElementById('visits-kpi-week');
   const visitsChartPeak = document.getElementById('visits-chart-peak');
   const visitsChartContainer = document.getElementById('visits-chart-container');
+  const visitsCountriesBadge = document.getElementById('visits-countries-badge');
+  const visitsCountryPills = document.getElementById('visits-country-pills');
+  const visitsTopLocations = document.getElementById('visits-top-locations');
   const visitsTopPages = document.getElementById('visits-top-pages');
   const visitsTopReferrers = document.getElementById('visits-top-referrers');
   const visitsDevices = document.getElementById('visits-devices');
@@ -514,6 +532,8 @@ export function initAdminWorkspace(): void {
     let weekCount = 0;
     const pageCounts = new Map<string, number>();
     const refCounts = new Map<string, number>();
+    const countryCounts = new Map<string, number>();
+    const locationCounts = new Map<string, { label: string; code: string; count: number }>();
     const deviceCounts: Record<DeviceType, number> = { desktop: 0, mobile: 0, tablet: 0 };
     const dayCounts = new Map<string, number>();
 
@@ -532,13 +552,36 @@ export function initAdminWorkspace(): void {
       if (v.device_type in deviceCounts) {
         deviceCounts[v.device_type] += 1;
       }
+
+      const cleanCountry = (v.country || '').trim();
+      if (cleanCountry && cleanCountry.toLowerCase() !== 'unknown') {
+        countryCounts.set(cleanCountry, (countryCounts.get(cleanCountry) ?? 0) + 1);
+      }
+
+      const locLabel = formatLocation(v.city, v.country);
+      const existing = locationCounts.get(locLabel);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        locationCounts.set(locLabel, {
+          label: locLabel,
+          code: (v.country_code || '').trim().toUpperCase(),
+          count: 1,
+        });
+      }
     });
+
+    const uniqueCountries = countryCounts.size;
 
     // Update top strip, tab badge, and KPI cards
     if (tabVisitorsBadge) tabVisitorsBadge.textContent = String(total);
     if (summaryTotalVisits) summaryTotalVisits.textContent = String(total);
     if (summaryUniqueVisitors) summaryUniqueVisitors.textContent = String(uniqueCount);
     if (summaryTodayVisits) summaryTodayVisits.textContent = String(todayCount);
+    if (summaryCountriesCount) summaryCountriesCount.textContent = String(uniqueCountries);
+    if (visitsCountriesBadge) {
+      visitsCountriesBadge.textContent = `${uniqueCountries} ${uniqueCountries === 1 ? 'country' : 'countries'}`;
+    }
     if (visitsKpiTotal) visitsKpiTotal.textContent = String(total);
     if (visitsKpiUnique) visitsKpiUnique.textContent = String(uniqueCount);
     if (visitsKpiToday) visitsKpiToday.textContent = String(todayCount);
@@ -553,6 +596,77 @@ export function initAdminWorkspace(): void {
       buckets.push({ key, label, count: dayCounts.get(key) ?? 0 });
     }
     renderVisitsChart(buckets);
+
+    // Country pills summary
+    if (visitsCountryPills) {
+      visitsCountryPills.textContent = '';
+      const sortedCountries = Array.from(countryCounts.entries())
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 8);
+      sortedCountries.forEach(([countryName, count]) => {
+        const pill = document.createElement('span');
+        pill.className = 'inline-flex items-center gap-1.5 rounded-lg border border-line bg-page px-2.5 py-1 text-xs font-medium text-ink';
+        const nameSpan = document.createElement('span');
+        nameSpan.textContent = countryName;
+        const countSpan = document.createElement('span');
+        countSpan.className = 'font-mono text-[11px] font-semibold text-accent';
+        countSpan.textContent = String(count);
+        pill.append(nameSpan, countSpan);
+        visitsCountryPills.appendChild(pill);
+      });
+    }
+
+    // Top locations (City, Country)
+    if (visitsTopLocations) {
+      visitsTopLocations.textContent = '';
+      const sortedLocations = Array.from(locationCounts.values())
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 8);
+
+      if (sortedLocations.length === 0) {
+        const li = document.createElement('li');
+        li.className = 'text-xs text-ink-muted';
+        li.textContent = 'No visitor locations recorded yet.';
+        visitsTopLocations.appendChild(li);
+      } else {
+        const maxVal = sortedLocations[0].count;
+        sortedLocations.forEach((loc) => {
+          const li = document.createElement('li');
+          li.className = 'space-y-1.5';
+
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 text-xs';
+
+          const leftWrap = document.createElement('div');
+          leftWrap.className = 'flex min-w-0 items-center gap-2';
+
+          if (loc.code) {
+            const codeBadge = document.createElement('span');
+            codeBadge.className = 'shrink-0 rounded bg-subtle px-1.5 py-0.5 font-mono text-[10px] font-bold text-ink-secondary';
+            codeBadge.textContent = loc.code;
+            leftWrap.appendChild(codeBadge);
+          }
+
+          const labelEl = document.createElement('span');
+          labelEl.className = 'truncate font-medium text-ink';
+          labelEl.textContent = loc.label;
+          leftWrap.appendChild(labelEl);
+
+          const countEl = document.createElement('span');
+          countEl.className = 'shrink-0 font-mono font-semibold text-accent';
+          countEl.textContent = `${loc.count} (${Math.round((loc.count / total) * 100)}%)`;
+
+          const progress = document.createElement('progress');
+          progress.className = 'admin-progress';
+          progress.max = maxVal;
+          progress.value = loc.count;
+
+          row.append(leftWrap, countEl);
+          li.append(row, progress);
+          visitsTopLocations.appendChild(li);
+        });
+      }
+    }
 
     // Top pages
     if (visitsTopPages) {
@@ -672,7 +786,7 @@ export function initAdminWorkspace(): void {
       if (recent.length === 0) {
         const tr = document.createElement('tr');
         const td = document.createElement('td');
-        td.colSpan = 4;
+        td.colSpan = 5;
         td.className = 'py-6 text-center text-xs text-ink-muted';
         td.textContent = 'No visits recorded yet. Open your live portfolio pages to record your first visit.';
         tr.appendChild(td);
@@ -684,6 +798,23 @@ export function initAdminWorkspace(): void {
           const tdPage = document.createElement('td');
           tdPage.className = 'py-2.5 pr-4 font-medium text-ink';
           tdPage.textContent = PAGE_LABELS[v.page_path] ?? v.page_path;
+
+          const tdLocation = document.createElement('td');
+          tdLocation.className = 'py-2.5 pr-4 text-ink-secondary';
+          const locText = formatLocation(v.city, v.country);
+          if (v.country_code && locText !== 'Unknown') {
+            const wrap = document.createElement('span');
+            wrap.className = 'inline-flex items-center gap-1.5';
+            const code = document.createElement('span');
+            code.className = 'rounded bg-subtle px-1.5 py-0.5 font-mono text-[10px] font-bold text-ink-secondary';
+            code.textContent = v.country_code.toUpperCase();
+            const txt = document.createElement('span');
+            txt.textContent = locText;
+            wrap.append(code, txt);
+            tdLocation.appendChild(wrap);
+          } else {
+            tdLocation.textContent = locText;
+          }
 
           const tdRef = document.createElement('td');
           tdRef.className = 'py-2.5 pr-4 text-ink-secondary';
@@ -701,7 +832,7 @@ export function initAdminWorkspace(): void {
           tdTime.title = formatDateTime(v.created_at);
           tdTime.textContent = formatRelative(v.created_at);
 
-          tr.append(tdPage, tdRef, tdDevice, tdTime);
+          tr.append(tdPage, tdLocation, tdRef, tdDevice, tdTime);
           visitsRecentBody.appendChild(tr);
         });
       }
@@ -745,7 +876,7 @@ export function initAdminWorkspace(): void {
 
     const { data, error } = await supabase
       .from(visitsTableName)
-      .select('id, visitor_id, page_path, referrer, device_type, created_at')
+      .select('id, visitor_id, page_path, referrer, device_type, country, city, country_code, created_at')
       .order('created_at', { ascending: false })
       .limit(5000);
 
@@ -754,11 +885,13 @@ export function initAdminWorkspace(): void {
     if (error) {
       const msgLower = error.message.toLowerCase();
       const hint =
-        msgLower.includes('site_visits') || error.code === '42P01' || error.code === 'PGRST205'
-          ? 'The site_visits table is not set up yet. Run supabase/site_visits.sql in your Supabase SQL Editor, then click Refresh.'
-          : error.code === '42501'
-            ? 'Permission denied on site_visits. Run supabase/site_visits.sql in your Supabase SQL Editor.'
-            : error.message;
+        msgLower.includes('country') || msgLower.includes('city') || error.code === '42703'
+          ? 'Run the updated supabase/site_visits.sql script in your Supabase SQL Editor to add the country and city columns, then click Refresh.'
+          : msgLower.includes('site_visits') || error.code === '42P01' || error.code === 'PGRST205'
+            ? 'The site_visits table is not set up yet. Run supabase/site_visits.sql in your Supabase SQL Editor, then click Refresh.'
+            : error.code === '42501'
+              ? 'Permission denied on site_visits. Run supabase/site_visits.sql in your Supabase SQL Editor.'
+              : error.message;
       showBannerEl(visitsBanner, hint, true);
       visits = [];
       renderVisitsAnalytics();
@@ -867,8 +1000,18 @@ export function initAdminWorkspace(): void {
     }
     downloadCsv(
       `site-visits-${new Date().toISOString().slice(0, 10)}.csv`,
-      ['id', 'created_at', 'page_path', 'referrer', 'device_type', 'visitor_id'],
-      visits.map((v) => [v.id, v.created_at, v.page_path, v.referrer, v.device_type, v.visitor_id])
+      ['id', 'created_at', 'page_path', 'country', 'city', 'country_code', 'referrer', 'device_type', 'visitor_id'],
+      visits.map((v) => [
+        v.id,
+        v.created_at,
+        v.page_path,
+        v.country || 'Unknown',
+        v.city || 'Unknown',
+        v.country_code || '',
+        v.referrer,
+        v.device_type,
+        v.visitor_id,
+      ])
     );
     showBannerEl(visitsBanner, `Exported ${visits.length} ${visits.length === 1 ? 'visit' : 'visits'} to CSV.`);
   }

@@ -78,7 +78,7 @@ The portfolio includes a private, `noindex` admin portal accessible from the sub
 
 - **Authentication:** Secured with Supabase Auth (`email` + `password`) and strict Row Level Security policies in `supabase/contact_messages.sql` restricted to `ghowusuboss@gmail.com`.
 - **Messages Inbox:** Live counters (*Total, New, Replied, Archived*), instant search, status filters, 1-click email replies, private follow-up notes (`admin_notes`), safe delete confirmation, and **Export CSV** for Excel / Power BI.
-- **Site Visitors Analytics:** Privacy-friendly first-party visit tracking (`supabase/site_visits.sql`) recording page views, unique anonymous browsers, referrer domains, and device types (skipping `/admin` and `localhost`), displayed in a top summary banner and dedicated **Visitors** tab with a 14-day chart, top pages, traffic sources, device split, recent visits log, and CSV export.
+- **Site Visitors Analytics:** Privacy-friendly first-party visit tracking (`api/visit.ts` + `supabase/site_visits.sql`) recording page views, unique anonymous browsers, approximate Country & City (from Vercel geo headers, without storing IP addresses), referrer domains, and device types, displayed in `/admin` with a 14-day chart, top locations, top pages, traffic sources, device split, recent visits log, and CSV export.
 - **Site Tools:** Live portfolio content snapshot, remaining placeholder checklist, quick links, and modular tabs ready for future admin features.
 
 ## Deploying

@@ -29,8 +29,7 @@ const ogImageUrl = new URL(ogImage, Astro.site ?? 'https://bossmanportfolio-lake
 
 const visitsBaseUrl = (import.meta.env.PUBLIC_SUPABASE_URL || site.contact.supabaseUrl || '').replace(/\/+$/, '');
 const visitsApiKey = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY || site.contact.supabasePublishableKey || '';
-const visitsTable = site.contact.supabaseVisitsTable || 'site_visits';
-const visitsEndpoint = !noindex && visitsBaseUrl && visitsApiKey ? `${visitsBaseUrl}/rest/v1/${visitsTable}` : '';
+const trackVisits = !noindex && Boolean(visitsBaseUrl && visitsApiKey);
 
 const personSchema = {
   '@context': 'https://schema.org',
@@ -182,8 +181,8 @@ const personSchema = {
       })();
     </script>
 
-    {visitsEndpoint && (
-      <script is:inline define:vars={{ visitsEndpoint, visitsApiKey }}>
+    {trackVisits && (
+      <script is:inline>
         (() => {
           try {
             const host = window.location.hostname;
@@ -221,13 +220,11 @@ const personSchema = {
             const width = window.innerWidth || 1280;
             const deviceType = width < 640 ? 'mobile' : width < 1024 ? 'tablet' : 'desktop';
 
-            fetch(visitsEndpoint, {
+            fetch('/api/visit', {
               method: 'POST',
               keepalive: true,
               headers: {
-                apikey: visitsApiKey,
                 'Content-Type': 'application/json',
-                Prefer: 'return=minimal',
               },
               body: JSON.stringify({
                 visitor_id: visitorId,

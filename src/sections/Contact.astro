@@ -5,6 +5,10 @@ import siteRaw from '@content/site.json';
 import type { SiteData } from '@content/types';
 
 const site = siteRaw as SiteData;
+const supabaseUrl = (import.meta.env.PUBLIC_SUPABASE_URL || site.contact.supabaseUrl || '').replace(/\/+$/, '');
+const supabaseKey = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY || site.contact.supabasePublishableKey || '';
+const supabaseTable = site.contact.supabaseTable || 'contact_messages';
+const supabaseEndpoint = supabaseUrl && supabaseKey ? `${supabaseUrl}/rest/v1/${supabaseTable}` : '';
 ---
 
 <section id="contact" aria-labelledby="contact-heading" class="section-pad bg-surface/40">
@@ -98,13 +102,12 @@ const site = siteRaw as SiteData;
         </div>
       </div>
 
-      <!-- Formspree-Ready Contact Form -->
+      <!-- Supabase-Connected Contact Form -->
       <div class="lg:col-span-7">
         <form
           id="contact-form"
-          action={site.contact.formAction}
-          method="POST"
-          data-form-configured={String(site.contact.formConfigured)}
+          data-supabase-endpoint={supabaseEndpoint}
+          data-supabase-key={supabaseKey}
           data-fallback-email={site.contact.email}
           class="card-surface rounded-2xl p-6 sm:p-8"
           novalidate
@@ -119,6 +122,7 @@ const site = siteRaw as SiteData;
                 name="name"
                 type="text"
                 required
+                maxlength="120"
                 autocomplete="name"
                 placeholder="Jane Mensah"
                 class="w-full rounded-xl border border-line-strong bg-page px-4 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent"
@@ -134,6 +138,7 @@ const site = siteRaw as SiteData;
                 name="email"
                 type="email"
                 required
+                maxlength="254"
                 autocomplete="email"
                 placeholder="jane@company.com"
                 class="w-full rounded-xl border border-line-strong bg-page px-4 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent"
@@ -166,7 +171,8 @@ const site = siteRaw as SiteData;
               name="message"
               rows="5"
               required
-              placeholder="Tell me about your role, project timeline, or what you'd like to build..."
+              maxlength="5000"
+              placeholder="Tell me about your role, project timeline, or what you would like to build..."
               class="w-full resize-y rounded-xl border border-line-strong bg-page px-4 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent"
             ></textarea>
           </div>
@@ -175,9 +181,9 @@ const site = siteRaw as SiteData;
           <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
 
           <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <button type="submit" id="contact-submit" class="btn-primary cursor-pointer">
+            <button type="submit" id="contact-submit" class="btn-primary cursor-pointer disabled:opacity-60">
               <Icon name="send" class="h-4 w-4" />
-              <span>Send message</span>
+              <span id="contact-submit-label">Send message</span>
             </button>
             <p class="text-xs text-ink-muted">
               Or email directly at{' '}
@@ -187,15 +193,7 @@ const site = siteRaw as SiteData;
             </p>
           </div>
 
-          <p id="contact-status" role="status" aria-live="polite" class="mt-4 hidden rounded-xl border border-line bg-page px-4 py-3 text-sm"></p>
-
-          {!site.contact.formConfigured && (
-            <p class="placeholder-badge mt-4 rounded-xl px-3.5 py-2.5 text-xs leading-relaxed">
-              <strong>[SETUP NOTE]</strong> Until you add your Formspree endpoint in{' '}
-              <code class="font-mono">src/content/site.json</code>, submitting this form automatically opens a prefilled email draft to{' '}
-              <span class="font-mono">{site.contact.email}</span>.
-            </p>
-          )}
+          <p id="contact-status" role="status" aria-live="polite" class="mt-4 hidden rounded-xl px-4 py-3 text-sm font-medium"></p>
         </form>
       </div>
     </div>
@@ -207,37 +205,68 @@ const site = siteRaw as SiteData;
     const form = document.getElementById('contact-form');
     const status = document.getElementById('contact-status');
     const submitBtn = document.getElementById('contact-submit');
-    if (!form || !status || !submitBtn) return;
+    const submitLabel = document.getElementById('contact-submit-label');
+    if (!form || !status || !submitBtn || !submitLabel) return;
 
-    const showStatus = (text, isError = false) => {
+    const showStatus = (text, tone = 'neutral') => {
       status.textContent = text;
-      status.classList.remove('hidden', 'text-red-600', 'text-ink');
-      status.classList.add(isError ? 'text-red-600' : 'text-ink');
+      status.classList.remove(
+        'hidden',
+        'availability-pill',
+        'border',
+        'border-line',
+        'bg-page',
+        'text-ink',
+        'border-red-500/40',
+        'bg-red-500/10',
+        'text-red-600'
+      );
+
+      if (tone === 'success') {
+        status.classList.add('availability-pill');
+      } else if (tone === 'error') {
+        status.classList.add('border', 'border-red-500/40', 'bg-red-500/10', 'text-red-600');
+      } else {
+        status.classList.add('border', 'border-line', 'bg-page', 'text-ink');
+      }
     };
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
 
       const data = new FormData(form);
+      const gotcha = String(data.get('_gotcha') || '').trim();
+      if (gotcha) {
+        form.reset();
+        showStatus('Thank you! Your message has been received.', 'success');
+        return;
+      }
+
       const name = String(data.get('name') || '').trim();
       const email = String(data.get('email') || '').trim();
-      const topic = String(data.get('topic') || 'Portfolio Inquiry').trim();
+      const topic = String(data.get('topic') || 'General Inquiry').trim();
       const message = String(data.get('message') || '').trim();
 
       if (!name || !email || !message) {
-        showStatus('Please fill in your name, email address, and message.', true);
+        showStatus('Please fill in your name, email address, and message.', 'error');
         return;
       }
 
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        showStatus('Please enter a valid email address.', true);
+        showStatus('Please enter a valid email address.', 'error');
         return;
       }
 
-      const isConfigured = form.dataset.formConfigured === 'true';
+      if (name.length > 120 || email.length > 254 || message.length > 5000) {
+        showStatus('Please shorten your input and try again.', 'error');
+        return;
+      }
+
+      const endpoint = form.dataset.supabaseEndpoint || '';
+      const apiKey = form.dataset.supabaseKey || '';
       const fallbackEmail = form.dataset.fallbackEmail || '';
 
-      if (!isConfigured) {
+      if (!endpoint || !apiKey) {
         const subject = encodeURIComponent(`[Portfolio] ${topic} (${name})`);
         const body = encodeURIComponent(`Hi Bossman,\n\n${message}\n\nBest regards,\n${name}\n${email}`);
         window.location.href = `mailto:${fallbackEmail}?subject=${subject}&body=${body}`;
@@ -246,25 +275,37 @@ const site = siteRaw as SiteData;
       }
 
       submitBtn.setAttribute('disabled', 'true');
+      submitLabel.textContent = 'Sending...';
       showStatus('Sending your message...');
 
       try {
-        const response = await fetch(form.action, {
+        const response = await fetch(endpoint, {
           method: 'POST',
-          body: data,
-          headers: { Accept: 'application/json' },
+          headers: {
+            apikey: apiKey,
+            'Content-Type': 'application/json',
+            Prefer: 'return=minimal',
+          },
+          body: JSON.stringify({
+            name,
+            email,
+            topic,
+            message,
+            status: 'new',
+          }),
         });
 
         if (response.ok) {
           form.reset();
-          showStatus('Thank you! Your message has been sent. I will get back to you within 24 hours.');
+          showStatus('Thank you! Your message has been sent. I will get back to you within 24 hours.', 'success');
         } else {
-          showStatus('Something went wrong submitting the form. Please try emailing me directly.', true);
+          showStatus('Could not send your message right now. Please try emailing me directly.', 'error');
         }
       } catch {
-        showStatus('Network error while sending. Please email me directly instead.', true);
+        showStatus('Network error while sending. Please email me directly instead.', 'error');
       } finally {
         submitBtn.removeAttribute('disabled');
+        submitLabel.textContent = 'Send message';
       }
     });
   })();

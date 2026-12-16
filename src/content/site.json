@@ -66,8 +66,9 @@
     "phoneHref": "tel:+233557372750",
     "linkedin": "https://www.linkedin.com/in/bossman-owusu-amoako",
     "github": "https://github.com/kagawahub",
-    "formAction": "https://formspree.io/f/YOUR_FORMSPREE_ID",
-    "formConfigured": false,
+    "supabaseUrl": "https://qaamjxuazpbxjreiykhj.supabase.co",
+    "supabasePublishableKey": "sb_publishable_7q8dKVamHIHJJ-BxxMHb7A_fHJFkInw",
+    "supabaseTable": "contact_messages",
     "responseNote": "I typically reply within 24 hours. Reach out for IT support roles, Power BI reporting, or a new website."
   },
   "seo": {

@@ -64,13 +64,13 @@ npm run preview
 5. **Testimonials:** Replace the `[PLACEHOLDER]` entries in `src/content/testimonials.json` and remove `"isPlaceholder": true`.
 6. **CV PDF:** Replace `public/resume.pdf` with your updated CV whenever you revise it.
 
-## Setting Up the Contact Form (Formspree)
+## Contact Form (Supabase)
 
-The contact form works out of the box using a pre-filled `mailto:` fallback until you connect Formspree:
+The contact form submits directly to the `public.contact_messages` table in Supabase using your public publishable key (`sb_publishable_...`), protected by Postgres least-privilege grants (`INSERT` only for `anon`) and Row Level Security (RLS).
 
-1. Create a free form at [formspree.io](https://formspree.io/) and copy your endpoint URL (e.g. `https://formspree.io/f/abcdwxyz`).
-2. Open `src/content/site.json`, paste it into `contact.formAction`, and change `"formConfigured": true`.
-3. Rebuild and redeploy.
+- Database schema & RLS policy: `supabase/contact_messages.sql`
+- Connection config: `contact.supabaseUrl`, `contact.supabasePublishableKey`, and `contact.supabaseTable` in `src/content/site.json` (optionally overridable with `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPABASE_PUBLISHABLE_KEY` env vars).
+- View incoming messages anytime in **Supabase Dashboard → Table Editor → `contact_messages`**.
 
 ## Deploying
 

@@ -37,8 +37,9 @@ export interface SiteData {
     phoneHref: string;
     linkedin: string;
     github: string;
-    formAction: string;
-    formConfigured: boolean;
+    supabaseUrl: string;
+    supabasePublishableKey: string;
+    supabaseTable: string;
     responseNote: string;
   };
   seo: {

@@ -195,11 +195,23 @@ export function initAdminWorkspace(): void {
     return;
   }
 
-  // Capture invite / recovery flow from URL BEFORE Supabase Auth strips hash tokens
+  // Capture invite / recovery flow and any auth errors from URL BEFORE Supabase Auth strips hash tokens
   const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
   const searchParams = new URLSearchParams(window.location.search);
   const initialFlowType = (hashParams.get('type') || searchParams.get('type') || '').toLowerCase();
+  const initialTokenHash = searchParams.get('token_hash') || hashParams.get('token_hash') || '';
+  const initialAuthError =
+    hashParams.get('error_description') ||
+    searchParams.get('error_description') ||
+    hashParams.get('error') ||
+    searchParams.get('error') ||
+    '';
   let needsPasswordSetup = initialFlowType === 'invite' || initialFlowType === 'recovery';
+
+  if (initialAuthError && loginError) {
+    loginError.textContent = `${initialAuthError.replace(/\+/g, ' ')} — enter your email and click "Forgot / set password?" for a fresh link.`;
+    loginError.classList.remove('hidden');
+  }
 
   const supabase = createClient(supabaseUrl, supabaseKey, {
     auth: {
@@ -1305,7 +1317,7 @@ export function initAdminWorkspace(): void {
     void deleteSelectedMessage();
   });
 
-  // Initialize auth state and load both messages and visitor analytics when signed in
+  // Initialize auth state (including token_hash links) and load workspace data when signed in
   supabase.auth.onAuthStateChange((event, session) => {
     if (event === 'PASSWORD_RECOVERY') {
       needsPasswordSetup = true;
@@ -1316,10 +1328,25 @@ export function initAdminWorkspace(): void {
     }
   });
 
-  void supabase.auth.getSession().then(({ data }) => {
+  async function bootstrapAuth(): Promise<void> {
+    if (initialTokenHash && (initialFlowType === 'recovery' || initialFlowType === 'invite')) {
+      const { error } = await supabase.auth.verifyOtp({
+        token_hash: initialTokenHash,
+        type: initialFlowType as 'recovery' | 'invite',
+      });
+      if (error && loginError) {
+        needsPasswordSetup = false;
+        loginError.textContent = `${error.message} — enter your email and click "Forgot / set password?" for a fresh link.`;
+        loginError.classList.remove('hidden');
+      }
+    }
+
+    const { data } = await supabase.auth.getSession();
     setAuthUI(data.session);
     if (data.session?.user && !needsPasswordSetup) {
       void Promise.all([loadMessages(), loadVisits()]);
     }
-  });
+  }
+
+  void bootstrapAuth();
 }

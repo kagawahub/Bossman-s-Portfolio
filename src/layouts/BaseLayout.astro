@@ -104,6 +104,12 @@ const personSchema = {
     <!-- Default to dark mode unless the visitor explicitly toggled a saved theme -->
     <script is:inline>
       (() => {
+        // Forward Supabase invite/recovery links that land on "/" straight to "/admin"
+        const combined = (window.location.hash || '') + '&' + (window.location.search || '');
+        if (window.location.pathname === '/' && /(?:^|[#&?])type=(?:recovery|invite)(?:&|$)/i.test(combined)) {
+          window.location.replace('/admin' + window.location.search + window.location.hash);
+          return;
+        }
         document.documentElement.classList.add('js-enabled');
         const stored = localStorage.getItem('theme');
         const theme = stored === 'light' || stored === 'dark' ? stored : 'dark';

@@ -27,6 +27,11 @@ const {
 const canonicalUrl = new URL(canonicalPath, Astro.site ?? 'https://bossmanportfolio-lake.vercel.app').href;
 const ogImageUrl = new URL(ogImage, Astro.site ?? 'https://bossmanportfolio-lake.vercel.app').href;
 
+const visitsBaseUrl = (import.meta.env.PUBLIC_SUPABASE_URL || site.contact.supabaseUrl || '').replace(/\/+$/, '');
+const visitsApiKey = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY || site.contact.supabasePublishableKey || '';
+const visitsTable = site.contact.supabaseVisitsTable || 'site_visits';
+const visitsEndpoint = !noindex && visitsBaseUrl && visitsApiKey ? `${visitsBaseUrl}/rest/v1/${visitsTable}` : '';
+
 const personSchema = {
   '@context': 'https://schema.org',
   '@type': 'Person',
@@ -176,5 +181,66 @@ const personSchema = {
         }
       })();
     </script>
+
+    {visitsEndpoint && (
+      <script is:inline define:vars={{ visitsEndpoint, visitsApiKey }}>
+        (() => {
+          try {
+            const host = window.location.hostname;
+            if (!host || host === 'localhost' || host === '127.0.0.1' || navigator.webdriver) return;
+
+            const rawPath = window.location.pathname || '/';
+            const pagePath = rawPath.length > 1 ? rawPath.replace(/\/+$/, '') : '/';
+            if (pagePath === '/admin' || pagePath.startsWith('/admin/')) return;
+
+            const sessionKey = `portfolio_visit:${pagePath}`;
+            if (sessionStorage.getItem(sessionKey)) return;
+            sessionStorage.setItem(sessionKey, '1');
+
+            let visitorId = localStorage.getItem('portfolio_vid');
+            if (!visitorId) {
+              visitorId =
+                typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+                  ? crypto.randomUUID()
+                  : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+              localStorage.setItem('portfolio_vid', visitorId);
+            }
+
+            let referrer = 'Direct';
+            if (document.referrer) {
+              try {
+                const refUrl = new URL(document.referrer);
+                if (refUrl.hostname && refUrl.hostname !== host) {
+                  referrer = refUrl.hostname.replace(/^www\./, '').slice(0, 200);
+                }
+              } catch {
+                referrer = 'Direct';
+              }
+            }
+
+            const width = window.innerWidth || 1280;
+            const deviceType = width < 640 ? 'mobile' : width < 1024 ? 'tablet' : 'desktop';
+
+            fetch(visitsEndpoint, {
+              method: 'POST',
+              keepalive: true,
+              headers: {
+                apikey: visitsApiKey,
+                'Content-Type': 'application/json',
+                Prefer: 'return=minimal',
+              },
+              body: JSON.stringify({
+                visitor_id: visitorId,
+                page_path: pagePath.slice(0, 200),
+                referrer,
+                device_type: deviceType,
+              }),
+            }).catch(() => {});
+          } catch {
+            // Never disrupt page experience if storage or network is unavailable
+          }
+        })();
+      </script>
+    )}
   </body>
 </html>

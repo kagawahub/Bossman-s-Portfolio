@@ -290,6 +290,33 @@
   border: 1px solid var(--border-subtle);
 }
 
+/* Native HTML5 progress bar styled with design tokens */
+.admin-progress {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 0.45rem;
+  border-radius: 9999px;
+  overflow: hidden;
+  background-color: var(--bg-subtle);
+  border: none;
+}
+
+.admin-progress::-webkit-progress-bar {
+  background-color: var(--bg-subtle);
+  border-radius: 9999px;
+}
+
+.admin-progress::-webkit-progress-value {
+  background-color: var(--accent);
+  border-radius: 9999px;
+}
+
+.admin-progress::-moz-progress-bar {
+  background-color: var(--accent);
+  border-radius: 9999px;
+}
+
 .portrait-frame {
   box-shadow: var(--shadow-lg);
   border: 1px solid var(--border-subtle);

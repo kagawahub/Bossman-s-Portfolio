@@ -69,6 +69,7 @@
     "supabaseUrl": "https://qaamjxuazpbxjreiykhj.supabase.co",
     "supabasePublishableKey": "sb_publishable_7q8dKVamHIHJJ-BxxMHb7A_fHJFkInw",
     "supabaseTable": "contact_messages",
+    "supabaseVisitsTable": "site_visits",
     "responseNote": "I typically reply within 24 hours. Reach out for IT support roles, Power BI reporting, or a new website."
   },
   "seo": {

@@ -1,6 +1,7 @@
 import { createClient, type Session } from '@supabase/supabase-js';
 
 type MessageStatus = 'new' | 'read' | 'replied' | 'archived';
+type DeviceType = 'mobile' | 'tablet' | 'desktop';
 
 interface ContactMessage {
   id: number;
@@ -14,11 +15,27 @@ interface ContactMessage {
   updated_at?: string;
 }
 
+interface SiteVisit {
+  id: number;
+  visitor_id: string;
+  page_path: string;
+  referrer: string;
+  device_type: DeviceType;
+  created_at: string;
+}
+
 const STATUS_LABELS: Record<MessageStatus, string> = {
   new: 'New',
   read: 'Read',
   replied: 'Replied',
   archived: 'Archived',
+};
+
+const PAGE_LABELS: Record<string, string> = {
+  '/': 'Home Page (/)',
+  '/projects/kpi-review-analysis': 'Case Study: KPI Review Analysis',
+  '/projects/gctu-online-voting-system': 'Case Study: GCTU Voting System',
+  '/projects/responsive-web-design': 'Case Study: Responsive Web Design',
 };
 
 function formatDateTime(iso: string): string {
@@ -49,6 +66,13 @@ function escapeCsvCell(value: string | number | null | undefined): string {
   return str;
 }
 
+function localDayKey(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 export function initAdminWorkspace(): void {
   const root = document.getElementById('admin-root');
   if (!root) return;
@@ -56,6 +80,7 @@ export function initAdminWorkspace(): void {
   const supabaseUrl = root.dataset.supabaseUrl || '';
   const supabaseKey = root.dataset.supabaseKey || '';
   const tableName = root.dataset.supabaseTable || 'contact_messages';
+  const visitsTableName = root.dataset.supabaseVisitsTable || 'site_visits';
 
   const authLoading = document.getElementById('admin-auth-loading');
   const loginView = document.getElementById('admin-login-view');
@@ -68,9 +93,10 @@ export function initAdminWorkspace(): void {
   const userEmailEl = document.getElementById('admin-user-email');
   const signOutBtn = document.getElementById('admin-signout-btn');
 
-  // Tabs
+  // Tabs & overview strip
   const tabButtons = document.querySelectorAll<HTMLButtonElement>('[data-admin-tab]');
   const tabPanels = document.querySelectorAll<HTMLElement>('[data-admin-panel]');
+  const openVisitorsTabBtn = document.getElementById('open-visitors-tab-btn');
 
   // Inbox elements
   const kpiTotal = document.getElementById('kpi-total');
@@ -108,6 +134,26 @@ export function initAdminWorkspace(): void {
   const detailDeleteYes = document.getElementById('detail-delete-yes') as HTMLButtonElement | null;
   const detailDeleteCancel = document.getElementById('detail-delete-cancel') as HTMLButtonElement | null;
 
+  // Visitor analytics elements
+  const tabVisitorsBadge = document.getElementById('tab-visitors-badge');
+  const summaryTotalVisits = document.getElementById('summary-total-visits');
+  const summaryUniqueVisitors = document.getElementById('summary-unique-visitors');
+  const summaryTodayVisits = document.getElementById('summary-today-visits');
+  const visitsKpiTotal = document.getElementById('visits-kpi-total');
+  const visitsKpiUnique = document.getElementById('visits-kpi-unique');
+  const visitsKpiToday = document.getElementById('visits-kpi-today');
+  const visitsKpiWeek = document.getElementById('visits-kpi-week');
+  const visitsChartPeak = document.getElementById('visits-chart-peak');
+  const visitsChartContainer = document.getElementById('visits-chart-container');
+  const visitsTopPages = document.getElementById('visits-top-pages');
+  const visitsTopReferrers = document.getElementById('visits-top-referrers');
+  const visitsDevices = document.getElementById('visits-devices');
+  const visitsRecentBody = document.getElementById('visits-recent-body');
+  const visitsRecentCount = document.getElementById('visits-recent-count');
+  const visitsRefreshBtn = document.getElementById('visits-refresh-btn') as HTMLButtonElement | null;
+  const visitsExportBtn = document.getElementById('visits-export-btn') as HTMLButtonElement | null;
+  const visitsBanner = document.getElementById('visits-banner');
+
   if (!supabaseUrl || !supabaseKey) {
     if (authLoading) authLoading.classList.add('hidden');
     if (loginView) loginView.classList.remove('hidden');
@@ -127,19 +173,34 @@ export function initAdminWorkspace(): void {
   });
 
   let messages: ContactMessage[] = [];
+  let visits: SiteVisit[] = [];
   let selectedId: number | null = null;
   let activeFilter: 'all' | MessageStatus = 'all';
   let searchQuery = '';
   let sortOrder: 'newest' | 'oldest' = 'newest';
 
-  function showBanner(text: string, isError = false): void {
-    if (!inboxBanner) return;
+  function activateTab(target: string): void {
+    tabButtons.forEach((b) => {
+      const active = b.dataset.adminTab === target;
+      b.setAttribute('aria-selected', String(active));
+      b.classList.toggle('border-accent', active);
+      b.classList.toggle('text-accent', active);
+      b.classList.toggle('border-transparent', !active);
+      b.classList.toggle('text-ink-secondary', !active);
+    });
+    tabPanels.forEach((panel) => {
+      panel.classList.toggle('hidden', panel.dataset.adminPanel !== target);
+    });
+  }
+
+  function showBannerEl(el: HTMLElement | null, text: string, isError = false): void {
+    if (!el) return;
     if (!text) {
-      inboxBanner.classList.add('hidden');
+      el.classList.add('hidden');
       return;
     }
-    inboxBanner.textContent = text;
-    inboxBanner.classList.remove(
+    el.textContent = text;
+    el.classList.remove(
       'hidden',
       'availability-pill',
       'border',
@@ -148,9 +209,9 @@ export function initAdminWorkspace(): void {
       'text-red-600'
     );
     if (isError) {
-      inboxBanner.classList.add('border', 'border-red-500/40', 'bg-red-500/10', 'text-red-600');
+      el.classList.add('border', 'border-red-500/40', 'bg-red-500/10', 'text-red-600');
     } else {
-      inboxBanner.classList.add('availability-pill');
+      el.classList.add('availability-pill');
     }
   }
 
@@ -363,9 +424,293 @@ export function initAdminWorkspace(): void {
     });
   }
 
+  function renderVisitsChart(dayBuckets: { key: string; label: string; count: number }[]): void {
+    if (!visitsChartContainer) return;
+    visitsChartContainer.textContent = '';
+
+    const maxCount = Math.max(1, ...dayBuckets.map((d) => d.count));
+    if (visitsChartPeak) {
+      const realMax = Math.max(0, ...dayBuckets.map((d) => d.count));
+      visitsChartPeak.textContent = `Peak: ${realMax}/day`;
+    }
+
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const width = 700;
+    const height = 180;
+    const padTop = 24;
+    const padBottom = 32;
+    const plotHeight = height - padTop - padBottom;
+    const slotWidth = width / dayBuckets.length;
+    const barWidth = Math.min(28, slotWidth * 0.56);
+
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'Daily site visits over the last 14 days');
+    svg.setAttribute('class', 'h-44 w-full min-w-[32rem]');
+
+    // Baseline
+    const baseLine = document.createElementNS(svgNS, 'line');
+    baseLine.setAttribute('x1', '0');
+    baseLine.setAttribute('x2', String(width));
+    baseLine.setAttribute('y1', String(padTop + plotHeight));
+    baseLine.setAttribute('y2', String(padTop + plotHeight));
+    baseLine.setAttribute('stroke', 'currentColor');
+    baseLine.setAttribute('stroke-opacity', '0.18');
+    svg.appendChild(baseLine);
+
+    dayBuckets.forEach((day, idx) => {
+      const cx = idx * slotWidth + slotWidth / 2;
+      const barHeight = day.count > 0 ? Math.max(6, (day.count / maxCount) * plotHeight) : 3;
+      const y = padTop + plotHeight - barHeight;
+
+      const rect = document.createElementNS(svgNS, 'rect');
+      rect.setAttribute('x', String(cx - barWidth / 2));
+      rect.setAttribute('y', String(y));
+      rect.setAttribute('width', String(barWidth));
+      rect.setAttribute('height', String(barHeight));
+      rect.setAttribute('rx', '5');
+      rect.setAttribute('class', day.count > 0 ? 'fill-accent' : 'fill-line');
+
+      const title = document.createElementNS(svgNS, 'title');
+      title.textContent = `${day.label}: ${day.count} ${day.count === 1 ? 'visit' : 'visits'}`;
+      rect.appendChild(title);
+      svg.appendChild(rect);
+
+      if (day.count > 0) {
+        const countText = document.createElementNS(svgNS, 'text');
+        countText.setAttribute('x', String(cx));
+        countText.setAttribute('y', String(y - 6));
+        countText.setAttribute('text-anchor', 'middle');
+        countText.setAttribute('class', 'fill-ink font-mono text-[11px] font-semibold');
+        countText.textContent = String(day.count);
+        svg.appendChild(countText);
+      }
+
+      // Show every 2nd date label plus the last day so labels stay crisp
+      if (idx % 2 === 1 || idx === dayBuckets.length - 1) {
+        const label = document.createElementNS(svgNS, 'text');
+        label.setAttribute('x', String(cx));
+        label.setAttribute('y', String(height - 8));
+        label.setAttribute('text-anchor', 'middle');
+        label.setAttribute('class', 'fill-ink-muted font-mono text-[10px]');
+        label.textContent = day.label;
+        svg.appendChild(label);
+      }
+    });
+
+    visitsChartContainer.appendChild(svg);
+  }
+
+  function renderVisitsAnalytics(): void {
+    const total = visits.length;
+    const uniqueCount = new Set(visits.map((v) => v.visitor_id)).size;
+
+    const now = new Date();
+    const todayKey = localDayKey(now);
+    const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+
+    let todayCount = 0;
+    let weekCount = 0;
+    const pageCounts = new Map<string, number>();
+    const refCounts = new Map<string, number>();
+    const deviceCounts: Record<DeviceType, number> = { desktop: 0, mobile: 0, tablet: 0 };
+    const dayCounts = new Map<string, number>();
+
+    visits.forEach((v) => {
+      const dt = new Date(v.created_at);
+      if (!Number.isNaN(dt.getTime())) {
+        const key = localDayKey(dt);
+        dayCounts.set(key, (dayCounts.get(key) ?? 0) + 1);
+        if (key === todayKey) todayCount += 1;
+        if (dt.getTime() >= sevenDaysAgo) weekCount += 1;
+      }
+
+      pageCounts.set(v.page_path, (pageCounts.get(v.page_path) ?? 0) + 1);
+      const ref = v.referrer || 'Direct';
+      refCounts.set(ref, (refCounts.get(ref) ?? 0) + 1);
+      if (v.device_type in deviceCounts) {
+        deviceCounts[v.device_type] += 1;
+      }
+    });
+
+    // Update top strip, tab badge, and KPI cards
+    if (tabVisitorsBadge) tabVisitorsBadge.textContent = String(total);
+    if (summaryTotalVisits) summaryTotalVisits.textContent = String(total);
+    if (summaryUniqueVisitors) summaryUniqueVisitors.textContent = String(uniqueCount);
+    if (summaryTodayVisits) summaryTodayVisits.textContent = String(todayCount);
+    if (visitsKpiTotal) visitsKpiTotal.textContent = String(total);
+    if (visitsKpiUnique) visitsKpiUnique.textContent = String(uniqueCount);
+    if (visitsKpiToday) visitsKpiToday.textContent = String(todayCount);
+    if (visitsKpiWeek) visitsKpiWeek.textContent = String(weekCount);
+
+    // 14-day buckets
+    const buckets: { key: string; label: string; count: number }[] = [];
+    for (let i = 13; i >= 0; i -= 1) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      const key = localDayKey(d);
+      const label = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).format(d);
+      buckets.push({ key, label, count: dayCounts.get(key) ?? 0 });
+    }
+    renderVisitsChart(buckets);
+
+    // Top pages
+    if (visitsTopPages) {
+      visitsTopPages.textContent = '';
+      const sortedPages = Array.from(pageCounts.entries())
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 8);
+
+      if (sortedPages.length === 0) {
+        const li = document.createElement('li');
+        li.className = 'text-xs text-ink-muted';
+        li.textContent = 'No page views recorded yet.';
+        visitsTopPages.appendChild(li);
+      } else {
+        const maxVal = sortedPages[0][1];
+        sortedPages.forEach(([path, count]) => {
+          const li = document.createElement('li');
+          li.className = 'space-y-1.5';
+
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 text-xs';
+
+          const labelEl = document.createElement('span');
+          labelEl.className = 'truncate font-medium text-ink';
+          labelEl.textContent = PAGE_LABELS[path] ?? path;
+
+          const countEl = document.createElement('span');
+          countEl.className = 'shrink-0 font-mono font-semibold text-accent';
+          countEl.textContent = `${count} (${Math.round((count / total) * 100)}%)`;
+
+          const progress = document.createElement('progress');
+          progress.className = 'admin-progress';
+          progress.max = maxVal;
+          progress.value = count;
+
+          row.append(labelEl, countEl);
+          li.append(row, progress);
+          visitsTopPages.appendChild(li);
+        });
+      }
+    }
+
+    // Top referrers
+    if (visitsTopReferrers) {
+      visitsTopReferrers.textContent = '';
+      const sortedRefs = Array.from(refCounts.entries())
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 6);
+
+      if (sortedRefs.length === 0) {
+        const li = document.createElement('li');
+        li.className = 'text-xs text-ink-muted';
+        li.textContent = 'No traffic sources recorded yet.';
+        visitsTopReferrers.appendChild(li);
+      } else {
+        const maxVal = sortedRefs[0][1];
+        sortedRefs.forEach(([source, count]) => {
+          const li = document.createElement('li');
+          li.className = 'space-y-1';
+
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 text-xs';
+
+          const labelEl = document.createElement('span');
+          labelEl.className = 'truncate font-medium text-ink';
+          labelEl.textContent = source;
+
+          const countEl = document.createElement('span');
+          countEl.className = 'shrink-0 font-mono text-ink-secondary';
+          countEl.textContent = String(count);
+
+          const progress = document.createElement('progress');
+          progress.className = 'admin-progress';
+          progress.max = maxVal;
+          progress.value = count;
+
+          row.append(labelEl, countEl);
+          li.append(row, progress);
+          visitsTopReferrers.appendChild(li);
+        });
+      }
+    }
+
+    // Devices
+    if (visitsDevices) {
+      visitsDevices.textContent = '';
+      (['desktop', 'mobile', 'tablet'] as DeviceType[]).forEach((dev) => {
+        const count = deviceCounts[dev];
+        const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+
+        const box = document.createElement('div');
+        box.className = 'rounded-xl border border-line bg-page p-3 text-center';
+
+        const lbl = document.createElement('p');
+        lbl.className = 'font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-muted';
+        lbl.textContent = dev;
+
+        const val = document.createElement('p');
+        val.className = 'mt-1 font-display text-xl font-extrabold text-ink';
+        val.textContent = `${pct}%`;
+
+        const sub = document.createElement('p');
+        sub.className = 'text-[11px] text-ink-secondary';
+        sub.textContent = `${count} ${count === 1 ? 'view' : 'views'}`;
+
+        box.append(lbl, val, sub);
+        visitsDevices.appendChild(box);
+      });
+    }
+
+    // Recent visits table
+    if (visitsRecentBody) {
+      visitsRecentBody.textContent = '';
+      const recent = visits.slice(0, 20);
+      if (visitsRecentCount) visitsRecentCount.textContent = `${recent.length} shown`;
+
+      if (recent.length === 0) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 4;
+        td.className = 'py-6 text-center text-xs text-ink-muted';
+        td.textContent = 'No visits recorded yet. Open your live portfolio pages to record your first visit.';
+        tr.appendChild(td);
+        visitsRecentBody.appendChild(tr);
+      } else {
+        recent.forEach((v) => {
+          const tr = document.createElement('tr');
+
+          const tdPage = document.createElement('td');
+          tdPage.className = 'py-2.5 pr-4 font-medium text-ink';
+          tdPage.textContent = PAGE_LABELS[v.page_path] ?? v.page_path;
+
+          const tdRef = document.createElement('td');
+          tdRef.className = 'py-2.5 pr-4 text-ink-secondary';
+          tdRef.textContent = v.referrer || 'Direct';
+
+          const tdDevice = document.createElement('td');
+          tdDevice.className = 'py-2.5 pr-4';
+          const pill = document.createElement('span');
+          pill.className = 'rounded-md bg-subtle px-2 py-0.5 font-mono text-[11px] font-medium text-ink-secondary';
+          pill.textContent = v.device_type;
+          tdDevice.appendChild(pill);
+
+          const tdTime = document.createElement('td');
+          tdTime.className = 'py-2.5 text-right font-mono text-xs text-ink-muted';
+          tdTime.title = formatDateTime(v.created_at);
+          tdTime.textContent = formatRelative(v.created_at);
+
+          tr.append(tdPage, tdRef, tdDevice, tdTime);
+          visitsRecentBody.appendChild(tr);
+        });
+      }
+    }
+  }
+
   async function loadMessages(): Promise<void> {
     if (refreshBtn) refreshBtn.setAttribute('disabled', 'true');
-    showBanner('');
+    showBannerEl(inboxBanner, '');
 
     const { data, error } = await supabase
       .from(tableName)
@@ -377,9 +722,9 @@ export function initAdminWorkspace(): void {
     if (error) {
       const hint =
         error.code === '42501' || error.message.toLowerCase().includes('permission')
-          ? 'Access denied. Make sure you ran the updated supabase/contact_messages.sql script and signed in as ghowusuboss@gmail.com.'
+          ? 'Access denied. Make sure you ran supabase/contact_messages.sql and signed in as ghowusuboss@gmail.com.'
           : error.message;
-      showBanner(`Could not load messages: ${hint}`, true);
+      showBannerEl(inboxBanner, `Could not load messages: ${hint}`, true);
       return;
     }
 
@@ -394,6 +739,36 @@ export function initAdminWorkspace(): void {
     renderDetail();
   }
 
+  async function loadVisits(): Promise<void> {
+    if (visitsRefreshBtn) visitsRefreshBtn.setAttribute('disabled', 'true');
+    showBannerEl(visitsBanner, '');
+
+    const { data, error } = await supabase
+      .from(visitsTableName)
+      .select('id, visitor_id, page_path, referrer, device_type, created_at')
+      .order('created_at', { ascending: false })
+      .limit(5000);
+
+    if (visitsRefreshBtn) visitsRefreshBtn.removeAttribute('disabled');
+
+    if (error) {
+      const msgLower = error.message.toLowerCase();
+      const hint =
+        msgLower.includes('site_visits') || error.code === '42P01' || error.code === 'PGRST205'
+          ? 'The site_visits table is not set up yet. Run supabase/site_visits.sql in your Supabase SQL Editor, then click Refresh.'
+          : error.code === '42501'
+            ? 'Permission denied on site_visits. Run supabase/site_visits.sql in your Supabase SQL Editor.'
+            : error.message;
+      showBannerEl(visitsBanner, hint, true);
+      visits = [];
+      renderVisitsAnalytics();
+      return;
+    }
+
+    visits = (data ?? []) as SiteVisit[];
+    renderVisitsAnalytics();
+  }
+
   async function updateMessageStatus(nextStatus: MessageStatus): Promise<void> {
     if (selectedId === null) return;
     const id = selectedId;
@@ -404,7 +779,7 @@ export function initAdminWorkspace(): void {
       .eq('id', id);
 
     if (error) {
-      showBanner(`Failed to update status: ${error.message}`, true);
+      showBannerEl(inboxBanner, `Failed to update status: ${error.message}`, true);
       return;
     }
 
@@ -412,7 +787,7 @@ export function initAdminWorkspace(): void {
     updateKpis();
     renderList();
     renderDetail();
-    showBanner(`Marked message as ${STATUS_LABELS[nextStatus]}.`);
+    showBannerEl(inboxBanner, `Marked message as ${STATUS_LABELS[nextStatus]}.`);
   }
 
   async function saveAdminNotes(): Promise<void> {
@@ -432,7 +807,7 @@ export function initAdminWorkspace(): void {
 
     if (error) {
       if (detailNotesFeedback) detailNotesFeedback.textContent = 'Could not save notes.';
-      showBanner(`Failed to save notes: ${error.message}`, true);
+      showBannerEl(inboxBanner, `Failed to save notes: ${error.message}`, true);
       return;
     }
 
@@ -446,7 +821,7 @@ export function initAdminWorkspace(): void {
 
     const { error } = await supabase.from(tableName).delete().eq('id', id);
     if (error) {
-      showBanner(`Could not delete message: ${error.message}`, true);
+      showBannerEl(inboxBanner, `Could not delete message: ${error.message}`, true);
       return;
     }
 
@@ -455,43 +830,47 @@ export function initAdminWorkspace(): void {
     updateKpis();
     renderList();
     renderDetail();
-    showBanner('Message deleted.');
+    showBannerEl(inboxBanner, 'Message deleted.');
   }
 
-  function exportCsv(): void {
-    const rows = getFilteredMessages();
-    if (rows.length === 0) {
-      showBanner('No messages to export for the current filter.', true);
-      return;
-    }
-
-    const header = ['id', 'created_at', 'status', 'name', 'email', 'topic', 'message', 'admin_notes'];
-    const lines = [
-      header.join(','),
-      ...rows.map((r) =>
-        [
-          escapeCsvCell(r.id),
-          escapeCsvCell(r.created_at),
-          escapeCsvCell(r.status),
-          escapeCsvCell(r.name),
-          escapeCsvCell(r.email),
-          escapeCsvCell(r.topic),
-          escapeCsvCell(r.message),
-          escapeCsvCell(r.admin_notes),
-        ].join(',')
-      ),
-    ];
-
+  function downloadCsv(filename: string, header: string[], rows: (string | number | null | undefined)[][]): void {
+    const lines = [header.join(','), ...rows.map((r) => r.map(escapeCsvCell).join(','))];
     const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `contact-messages-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = filename;
     document.body.appendChild(link);
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
-    showBanner(`Exported ${rows.length} ${rows.length === 1 ? 'message' : 'messages'} to CSV.`);
+  }
+
+  function exportMessagesCsv(): void {
+    const rows = getFilteredMessages();
+    if (rows.length === 0) {
+      showBannerEl(inboxBanner, 'No messages to export for the current filter.', true);
+      return;
+    }
+    downloadCsv(
+      `contact-messages-${new Date().toISOString().slice(0, 10)}.csv`,
+      ['id', 'created_at', 'status', 'name', 'email', 'topic', 'message', 'admin_notes'],
+      rows.map((r) => [r.id, r.created_at, r.status, r.name, r.email, r.topic, r.message, r.admin_notes])
+    );
+    showBannerEl(inboxBanner, `Exported ${rows.length} ${rows.length === 1 ? 'message' : 'messages'} to CSV.`);
+  }
+
+  function exportVisitsCsv(): void {
+    if (visits.length === 0) {
+      showBannerEl(visitsBanner, 'No visits recorded yet to export.', true);
+      return;
+    }
+    downloadCsv(
+      `site-visits-${new Date().toISOString().slice(0, 10)}.csv`,
+      ['id', 'created_at', 'page_path', 'referrer', 'device_type', 'visitor_id'],
+      visits.map((v) => [v.id, v.created_at, v.page_path, v.referrer, v.device_type, v.visitor_id])
+    );
+    showBannerEl(visitsBanner, `Exported ${visits.length} ${visits.length === 1 ? 'visit' : 'visits'} to CSV.`);
   }
 
   // Event wiring: Login
@@ -530,6 +909,7 @@ export function initAdminWorkspace(): void {
   signOutBtn?.addEventListener('click', async () => {
     await supabase.auth.signOut();
     messages = [];
+    visits = [];
     selectedId = null;
     setAuthUI(null);
   });
@@ -538,21 +918,15 @@ export function initAdminWorkspace(): void {
   tabButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       const target = btn.dataset.adminTab;
-      tabButtons.forEach((b) => {
-        const active = b.dataset.adminTab === target;
-        b.setAttribute('aria-selected', String(active));
-        b.classList.toggle('border-accent', active);
-        b.classList.toggle('text-accent', active);
-        b.classList.toggle('border-transparent', !active);
-        b.classList.toggle('text-ink-secondary', !active);
-      });
-      tabPanels.forEach((panel) => {
-        panel.classList.toggle('hidden', panel.dataset.adminPanel !== target);
-      });
+      if (target) activateTab(target);
     });
   });
 
-  // Event wiring: Filters, search, sort, refresh, export
+  openVisitorsTabBtn?.addEventListener('click', () => {
+    activateTab('visitors');
+  });
+
+  // Event wiring: Inbox filters, search, sort, refresh, export
   filterButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       activeFilter = (btn.dataset.statusFilter as 'all' | MessageStatus) || 'all';
@@ -594,7 +968,15 @@ export function initAdminWorkspace(): void {
   });
 
   exportBtn?.addEventListener('click', () => {
-    exportCsv();
+    exportMessagesCsv();
+  });
+
+  visitsRefreshBtn?.addEventListener('click', () => {
+    void loadVisits();
+  });
+
+  visitsExportBtn?.addEventListener('click', () => {
+    exportVisitsCsv();
   });
 
   // Event wiring: Message detail actions
@@ -614,9 +996,9 @@ export function initAdminWorkspace(): void {
     if (!selected) return;
     try {
       await navigator.clipboard.writeText(selected.email);
-      showBanner(`Copied ${selected.email} to clipboard.`);
+      showBannerEl(inboxBanner, `Copied ${selected.email} to clipboard.`);
     } catch {
-      showBanner('Could not copy email address.', true);
+      showBannerEl(inboxBanner, 'Could not copy email address.', true);
     }
   });
 
@@ -634,18 +1016,18 @@ export function initAdminWorkspace(): void {
     void deleteSelectedMessage();
   });
 
-  // Initialize auth state and react to sign-in / sign-out
+  // Initialize auth state and load both messages and visitor analytics when signed in
   supabase.auth.onAuthStateChange((_event, session) => {
     setAuthUI(session);
     if (session?.user) {
-      void loadMessages();
+      void Promise.all([loadMessages(), loadVisits()]);
     }
   });
 
   void supabase.auth.getSession().then(({ data }) => {
     setAuthUI(data.session);
     if (data.session?.user) {
-      void loadMessages();
+      void Promise.all([loadMessages(), loadVisits()]);
     }
   });
 }

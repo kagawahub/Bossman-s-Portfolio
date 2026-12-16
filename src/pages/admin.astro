@@ -10,6 +10,7 @@ const site = siteRaw as SiteData;
 const supabaseUrl = (import.meta.env.PUBLIC_SUPABASE_URL || site.contact.supabaseUrl || '').replace(/\/+$/, '');
 const supabaseKey = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY || site.contact.supabasePublishableKey || '';
 const supabaseTable = site.contact.supabaseTable || 'contact_messages';
+const supabaseVisitsTable = site.contact.supabaseVisitsTable || 'site_visits';
 ---
 
 <BaseLayout
@@ -26,6 +27,7 @@ const supabaseTable = site.contact.supabaseTable || 'contact_messages';
     data-supabase-url={supabaseUrl}
     data-supabase-key={supabaseKey}
     data-supabase-table={supabaseTable}
+    data-supabase-visits-table={supabaseVisitsTable}
     class="container-site py-8 sm:py-10"
   >
     <!-- Auth Checking State -->
@@ -117,7 +119,7 @@ const supabaseTable = site.contact.supabaseTable || 'contact_messages';
           </h1>
         </div>
 
-        <div role="tablist" aria-label="Admin sections" class="flex items-center gap-1">
+        <div role="tablist" aria-label="Admin sections" class="flex flex-wrap items-center gap-1">
           <button
             type="button"
             role="tab"
@@ -139,6 +141,23 @@ const supabaseTable = site.contact.supabaseTable || 'contact_messages';
             type="button"
             role="tab"
             aria-selected="false"
+            data-admin-tab="visitors"
+            class="inline-flex items-center gap-2 border-b-2 border-transparent px-4 py-2 text-sm font-semibold text-ink-secondary transition-colors hover:text-ink cursor-pointer"
+          >
+            <Icon name="bar-chart" class="h-4 w-4" />
+            <span>Visitors</span>
+            <span
+              id="tab-visitors-badge"
+              class="rounded-full bg-subtle px-2 py-0.5 font-mono text-[11px] font-semibold text-ink-secondary"
+            >
+              0
+            </span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
             data-admin-tab="tools"
             class="inline-flex items-center gap-2 border-b-2 border-transparent px-4 py-2 text-sm font-semibold text-ink-secondary transition-colors hover:text-ink cursor-pointer"
           >
@@ -146,6 +165,38 @@ const supabaseTable = site.contact.supabaseTable || 'contact_messages';
             <span>Site Tools</span>
           </button>
         </div>
+      </div>
+
+      <!-- Persistent Site Visitor Overview Strip -->
+      <div class="fact-spotlight flex flex-col gap-3 rounded-2xl p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
+              <Icon name="bar-chart" class="h-4.5 w-4.5" />
+            </span>
+            <div>
+              <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
+                Site Visitors Recorded
+              </p>
+              <p class="text-sm font-bold text-ink">
+                <span id="summary-total-visits">0</span> total views
+                <span class="mx-1.5 text-ink-muted" aria-hidden="true">·</span>
+                <span id="summary-unique-visitors">0</span> unique visitors
+                <span class="mx-1.5 text-ink-muted" aria-hidden="true">·</span>
+                <span id="summary-today-visits">0</span> today
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          id="open-visitors-tab-btn"
+          class="btn-secondary w-fit px-3.5 py-1.5 text-xs cursor-pointer"
+        >
+          <span>View visitor analytics</span>
+          <Icon name="arrow-right" class="h-3.5 w-3.5 text-accent" />
+        </button>
       </div>
 
       <!-- Panel 1: Messages Inbox -->
@@ -391,7 +442,122 @@ const supabaseTable = site.contact.supabaseTable || 'contact_messages';
         </div>
       </section>
 
-      <!-- Panel 2: Site Tools & Overview -->
+      <!-- Panel 2: Site Visitors Analytics -->
+      <section data-admin-panel="visitors" aria-label="Site Visitor Analytics" class="hidden space-y-6">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-ink">Site Visitor Analytics</h2>
+            <p class="mt-0.5 text-sm text-ink-secondary">
+              Privacy-friendly page views and unique visitor counts recorded in Supabase (no cookies or personal data).
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              id="visits-refresh-btn"
+              class="inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-accent hover:bg-subtle cursor-pointer disabled:opacity-60"
+            >
+              <Icon name="refresh" class="h-3.5 w-3.5 text-accent" />
+              <span>Refresh</span>
+            </button>
+            <button
+              type="button"
+              id="visits-export-btn"
+              class="inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-accent hover:bg-subtle cursor-pointer"
+            >
+              <Icon name="download" class="h-3.5 w-3.5 text-accent" />
+              <span>Export CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <p id="visits-banner" role="status" aria-live="polite" class="hidden rounded-xl px-4 py-3 text-sm font-medium"></p>
+
+        <!-- Visitor KPI Cards -->
+        <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div class="card-surface rounded-xl p-4 sm:p-5">
+            <p class="font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">Total Page Views</p>
+            <p id="visits-kpi-total" class="mt-1.5 font-display text-3xl font-extrabold text-ink">0</p>
+            <p class="mt-1 text-xs text-ink-secondary">All-time visits recorded</p>
+          </div>
+          <div class="card-surface rounded-xl p-4 sm:p-5">
+            <p class="font-mono text-xs font-semibold uppercase tracking-wider text-accent">Unique Visitors</p>
+            <p id="visits-kpi-unique" class="mt-1.5 font-display text-3xl font-extrabold text-accent">0</p>
+            <p class="mt-1 text-xs text-ink-secondary">Distinct browsers</p>
+          </div>
+          <div class="card-surface rounded-xl p-4 sm:p-5">
+            <p class="font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">Today</p>
+            <p id="visits-kpi-today" class="mt-1.5 font-display text-3xl font-extrabold text-ink">0</p>
+            <p class="mt-1 text-xs text-ink-secondary">Views since midnight</p>
+          </div>
+          <div class="card-surface rounded-xl p-4 sm:p-5">
+            <p class="font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">Last 7 Days</p>
+            <p id="visits-kpi-week" class="mt-1.5 font-display text-3xl font-extrabold text-ink">0</p>
+            <p class="mt-1 text-xs text-ink-secondary">Rolling 7-day views</p>
+          </div>
+        </div>
+
+        <!-- 14-Day Trend SVG Chart -->
+        <div class="card-surface rounded-2xl p-5 sm:p-6">
+          <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-ink">Daily Visits (Last 14 Days)</h3>
+              <p class="text-xs text-ink-secondary">Page views recorded per day across your public portfolio.</p>
+            </div>
+            <span id="visits-chart-peak" class="font-mono text-xs text-ink-muted">Peak: 0/day</span>
+          </div>
+          <div id="visits-chart-container" class="w-full overflow-x-auto"></div>
+        </div>
+
+        <!-- Top Pages + Sources & Devices -->
+        <div class="grid gap-6 lg:grid-cols-2">
+          <div class="card-surface rounded-2xl p-5 sm:p-6">
+            <h3 class="text-base font-bold text-ink">Top Pages</h3>
+            <p class="mt-0.5 text-xs text-ink-secondary">Most visited pages across your portfolio.</p>
+            <ul id="visits-top-pages" class="mt-4 space-y-3.5"></ul>
+          </div>
+
+          <div class="space-y-6">
+            <div class="card-surface rounded-2xl p-5 sm:p-6">
+              <h3 class="text-base font-bold text-ink">Traffic Sources</h3>
+              <p class="mt-0.5 text-xs text-ink-secondary">Where visitors arrive from (domain only).</p>
+              <ul id="visits-top-referrers" class="mt-4 space-y-3"></ul>
+            </div>
+
+            <div class="card-surface rounded-2xl p-5 sm:p-6">
+              <h3 class="text-base font-bold text-ink">Devices</h3>
+              <p class="mt-0.5 text-xs text-ink-secondary">Screen category breakdown.</p>
+              <div id="visits-devices" class="mt-4 grid grid-cols-3 gap-3"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Visits Table -->
+        <div class="card-surface rounded-2xl p-5 sm:p-6">
+          <div class="mb-4 flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-ink">Recent Visits</h3>
+              <p class="text-xs text-ink-secondary">Latest 20 recorded page visits.</p>
+            </div>
+            <span id="visits-recent-count" class="font-mono text-xs text-ink-muted">0 shown</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead>
+                <tr class="border-b border-line font-mono text-xs uppercase tracking-wider text-ink-muted">
+                  <th class="pb-2.5 pr-4 font-semibold">Page</th>
+                  <th class="pb-2.5 pr-4 font-semibold">Source</th>
+                  <th class="pb-2.5 pr-4 font-semibold">Device</th>
+                  <th class="pb-2.5 text-right font-semibold">Time</th>
+                </tr>
+              </thead>
+              <tbody id="visits-recent-body" class="divide-y divide-line text-xs sm:text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel 3: Site Tools & Overview -->
       <section data-admin-panel="tools" aria-label="Site Tools and Overview" class="hidden">
         <AdminSiteTools />
       </section>

@@ -40,6 +40,7 @@ export interface SiteData {
     supabaseUrl: string;
     supabasePublishableKey: string;
     supabaseTable: string;
+    supabaseVisitsTable?: string;
     responseNote: string;
   };
   seo: {

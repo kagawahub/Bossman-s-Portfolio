@@ -687,12 +687,14 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  min-height: 25rem;
+  min-height: 27rem;
+  padding-top: 5.5rem;
 }
 
 @media (min-width: 1024px) {
   .hero-cutout-stage {
-    min-height: 39rem;
+    min-height: 40rem;
+    padding-top: 7.25rem;
     align-self: stretch;
   }
 }
@@ -725,10 +727,10 @@
   );
 }
 
-/* Layered monumental "BOSSMAN" editorial backdrop typography */
+/* Full unobstructed metallic/italic "BOSSMAN" display header above the cutout */
 .hero-watermark-wrap {
   position: absolute;
-  top: 2%;
+  top: 0;
   right: 0;
   left: 0;
   display: flex;
@@ -736,72 +738,62 @@
   align-items: center;
   pointer-events: none;
   user-select: none;
-  z-index: 0;
-  overflow: visible;
-}
-
-@media (min-width: 1024px) {
-  .hero-watermark-wrap {
-    top: 4%;
-    align-items: flex-end;
-    padding-right: 0.25rem;
-  }
+  z-index: 3;
 }
 
 .hero-watermark {
   position: relative;
-  display: block;
+  display: inline-block;
+  padding-inline: 0.25rem;
   font-family: var(--font-display);
-  font-size: clamp(4.2rem, 11.5vw, 7.6rem);
+  font-size: clamp(2.85rem, 11vw, 4.75rem);
   font-weight: 800;
   font-style: italic;
-  line-height: 0.84;
-  letter-spacing: -0.055em;
+  line-height: 0.96;
+  letter-spacing: -0.03em;
   text-transform: uppercase;
   white-space: nowrap;
-  background: linear-gradient(180deg, rgba(29, 78, 216, 0.26) 0%, rgba(13, 148, 136, 0.12) 65%, rgba(29, 78, 216, 0.02) 100%);
+  background: linear-gradient(120deg, #0b1222 0%, #1d4ed8 50%, #0d9488 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  -webkit-text-stroke: 1.5px rgba(29, 78, 216, 0.32);
-  filter: drop-shadow(0 12px 24px rgba(29, 78, 216, 0.12));
+  -webkit-text-stroke: 1px rgba(29, 78, 216, 0.28);
+  filter: drop-shadow(0 10px 22px rgba(29, 78, 216, 0.16));
 }
 
 .hero-watermark::after {
   content: attr(data-text);
   position: absolute;
   inset: 0;
-  transform: translate(6px, 6px);
+  padding-inline: 0.25rem;
+  transform: translate(5px, 5px);
   color: transparent;
-  -webkit-text-stroke: 1px rgba(13, 148, 136, 0.24);
+  -webkit-text-stroke: 1.2px rgba(13, 148, 136, 0.34);
   z-index: -1;
 }
 
 [data-theme="dark"] .hero-watermark {
-  background: linear-gradient(180deg, rgba(191, 219, 254, 0.34) 0%, rgba(96, 165, 250, 0.14) 55%, rgba(45, 212, 191, 0.03) 100%);
+  background: linear-gradient(120deg, #f8fafc 0%, #93c5fd 52%, #5eead4 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  -webkit-text-stroke: 1.5px rgba(147, 197, 253, 0.42);
-  filter: drop-shadow(0 0 32px rgba(59, 130, 246, 0.28));
+  -webkit-text-stroke: 1px rgba(147, 197, 253, 0.35);
+  filter: drop-shadow(0 0 28px rgba(59, 130, 246, 0.36));
 }
 
 [data-theme="dark"] .hero-watermark::after {
-  -webkit-text-stroke: 1px rgba(45, 212, 191, 0.26);
+  -webkit-text-stroke: 1.2px rgba(45, 212, 191, 0.32);
 }
 
 .hero-watermark-sub {
-  margin-top: 0.35rem;
+  margin-top: 0.4rem;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.6875rem;
   font-weight: 700;
-  letter-spacing: 0.34em;
+  letter-spacing: 0.28em;
   text-transform: uppercase;
-  color: rgba(29, 78, 216, 0.42);
-}
-
-[data-theme="dark"] .hero-watermark-sub {
-  color: rgba(147, 197, 253, 0.38);
+  color: var(--text-muted);
+  opacity: 0.85;
 }
 
 /* Sculpted circular studio backdrop orb behind head & shoulders */
@@ -970,8 +962,20 @@
   animation: hero-float-slow 5.5s ease-in-out infinite;
 }
 
-.hero-float-badge--delayed {
-  animation-delay: 2.2s;
+.hero-float-badge--d1 {
+  animation-delay: 0s;
+}
+
+.hero-float-badge--d2 {
+  animation-delay: 1.4s;
+}
+
+.hero-float-badge--d3 {
+  animation-delay: 2.7s;
+}
+
+.hero-float-badge--d4 {
+  animation-delay: 4s;
 }
 
 [data-theme="dark"] .hero-float-badge {

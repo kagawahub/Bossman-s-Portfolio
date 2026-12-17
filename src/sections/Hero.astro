@@ -110,11 +110,10 @@ const focusAreas = [
         <div class="hero-cutout-stage">
           <div class="hero-light-beam" aria-hidden="true"></div>
 
-          <!-- Stacked Metallic/Italic "BOSSMAN" Backdrop Typography -->
+          <!-- Full Unobstructed Metallic/Italic "BOSSMAN" Display Header -->
           <div class="hero-watermark-wrap" aria-hidden="true">
-            <span class="hero-watermark" data-text="BOSS">BOSS</span>
-            <span class="hero-watermark" data-text="MAN">MAN</span>
-            <span class="hero-watermark-sub">5.6037° N · 0.1870° W</span>
+            <span class="hero-watermark" data-text="BOSSMAN">BOSSMAN</span>
+            <span class="hero-watermark-sub">5.6037° N · 0.1870° W · ACCRA</span>
           </div>
 
           <div class="hero-rim-glow" aria-hidden="true"></div>
@@ -123,26 +122,40 @@ const focusAreas = [
           <div class="hero-orbit-ring-inner" aria-hidden="true"></div>
 
           <!-- Subtle Geometric Plus Accents -->
-          <svg class="hero-geo-cross top-10 left-8 h-5 w-5 hidden sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <svg class="hero-geo-cross top-24 left-10 h-5 w-5 hidden sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M12 5v14M5 12h14" />
           </svg>
-          <svg class="hero-geo-cross bottom-28 right-4 h-4 w-4 hidden sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <svg class="hero-geo-cross bottom-40 right-6 h-4 w-4 hidden sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M12 5v14M5 12h14" />
           </svg>
 
-          <!-- Minimal Floating Tech Pills (strictly accurate skills, no "Currently at" card) -->
-          <div class="hero-float-badge top-28 right-0 hidden xl:inline-flex" aria-hidden="true">
-            <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-accent-soft text-accent">
-              <Icon name="bar-chart" class="h-3.5 w-3.5" />
-            </span>
-            <span>Power BI · DAX · SQL</span>
-          </div>
-
-          <div class="hero-float-badge hero-float-badge--delayed bottom-36 left-0 hidden xl:inline-flex" aria-hidden="true">
+          <!-- 4 Floating Glass Skill Pills -->
+          <div class="hero-float-badge hero-float-badge--d1 top-32 left-1 hidden sm:inline-flex lg:top-40 lg:left-0" aria-hidden="true">
             <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-accent-soft text-accent">
               <Icon name="shield" class="h-3.5 w-3.5" />
             </span>
-            <span>Windows · M365 · AD</span>
+            <span>IT Support</span>
+          </div>
+
+          <div class="hero-float-badge hero-float-badge--d2 top-36 right-1 hidden sm:inline-flex lg:top-44 lg:right-0" aria-hidden="true">
+            <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-accent-soft text-accent">
+              <Icon name="bar-chart" class="h-3.5 w-3.5" />
+            </span>
+            <span>Power BI</span>
+          </div>
+
+          <div class="hero-float-badge hero-float-badge--d3 bottom-28 left-1 hidden sm:inline-flex lg:bottom-36 lg:-left-2" aria-hidden="true">
+            <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-accent-soft text-accent">
+              <Icon name="sliders" class="h-3.5 w-3.5" />
+            </span>
+            <span>Windows 365 tools</span>
+          </div>
+
+          <div class="hero-float-badge hero-float-badge--d4 bottom-14 right-1 hidden sm:inline-flex lg:bottom-20 lg:right-0" aria-hidden="true">
+            <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-accent-soft text-accent">
+              <Icon name="network" class="h-3.5 w-3.5" />
+            </span>
+            <span>Active Directory</span>
           </div>
 
           <Picture

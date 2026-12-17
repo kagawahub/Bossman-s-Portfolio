@@ -15,10 +15,10 @@ const focusAreas = [
 ---
 
 <section class="hero-backdrop relative overflow-hidden border-b border-line">
-  <div class="container-site relative z-10 pt-12 sm:pt-16 lg:pt-20">
-    <div class="grid items-end gap-10 lg:grid-cols-12 lg:gap-8">
+  <div class="container-site relative z-10 pt-10 sm:pt-14 lg:pt-16">
+    <div class="grid items-end gap-10 lg:grid-cols-12 lg:gap-6">
       <!-- Copy Column -->
-      <div class="pb-4 sm:pb-8 lg:col-span-7 lg:pb-20">
+      <div class="pb-4 sm:pb-8 lg:col-span-6 lg:pb-20">
         <div class="availability-pill mb-6 inline-flex items-center gap-2.5 rounded-full px-3.5 py-1.5 text-xs font-semibold sm:text-sm">
           <span class="availability-dot-pulse" aria-hidden="true">
             <span class="availability-dot h-2 w-2 rounded-full"></span>
@@ -106,18 +106,49 @@ const focusAreas = [
       </div>
 
       <!-- Free-Standing Editorial Cutout Column (No Card, No "Currently at" Badge) -->
-      <div class="lg:col-span-5">
+      <div class="lg:col-span-6">
         <div class="hero-cutout-stage">
-          <span class="hero-watermark" aria-hidden="true">BOSSMAN</span>
+          <div class="hero-light-beam" aria-hidden="true"></div>
+
+          <!-- Stacked Metallic/Italic "BOSSMAN" Backdrop Typography -->
+          <div class="hero-watermark-wrap" aria-hidden="true">
+            <span class="hero-watermark" data-text="BOSS">BOSS</span>
+            <span class="hero-watermark" data-text="MAN">MAN</span>
+            <span class="hero-watermark-sub">5.6037° N · 0.1870° W</span>
+          </div>
+
           <div class="hero-rim-glow" aria-hidden="true"></div>
           <div class="hero-studio-orb" aria-hidden="true"></div>
           <div class="hero-orbit-ring" aria-hidden="true"></div>
           <div class="hero-orbit-ring-inner" aria-hidden="true"></div>
 
+          <!-- Subtle Geometric Plus Accents -->
+          <svg class="hero-geo-cross top-10 left-8 h-5 w-5 hidden sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          <svg class="hero-geo-cross bottom-28 right-4 h-4 w-4 hidden sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+
+          <!-- Minimal Floating Tech Pills (strictly accurate skills, no "Currently at" card) -->
+          <div class="hero-float-badge top-28 right-0 hidden xl:inline-flex" aria-hidden="true">
+            <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-accent-soft text-accent">
+              <Icon name="bar-chart" class="h-3.5 w-3.5" />
+            </span>
+            <span>Power BI · DAX · SQL</span>
+          </div>
+
+          <div class="hero-float-badge hero-float-badge--delayed bottom-36 left-0 hidden xl:inline-flex" aria-hidden="true">
+            <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-accent-soft text-accent">
+              <Icon name="shield" class="h-3.5 w-3.5" />
+            </span>
+            <span>Windows · M365 · AD</span>
+          </div>
+
           <Picture
             src={heroCutout}
-            widths={[420, 680, 960]}
-            sizes="(max-width: 1024px) 82vw, 448px"
+            widths={[480, 760, 1068]}
+            sizes="(max-width: 1024px) 88vw, 544px"
             formats={['avif', 'webp']}
             alt="Bossman Owusu Amoako standing confidently with arms crossed in a navy t-shirt"
             loading="eager"

@@ -130,6 +130,13 @@
     font-family: var(--font-display);
     color: var(--text-primary);
     letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  p,
+  blockquote,
+  li {
+    text-wrap: pretty;
   }
 
   a:focus-visible,

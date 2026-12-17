@@ -10,7 +10,7 @@
       "Hardware & Software Troubleshooting",
       "Windows Environments",
       "Microsoft 365 & Office Suite",
-      "Active Directory Basics",
+      "Active Directory",
       "System Maintenance & Asset Documentation",
       "Security Awareness & Best Practices"
     ],
@@ -32,7 +32,7 @@
         "usage": "Help users stay productive with Outlook, Teams, Word, Excel, and routine account or access issues."
       },
       {
-        "skill": "Active Directory Basics",
+        "skill": "Active Directory",
         "usage": "Assist with standard user account checks, permissions, and access management, and I am actively expanding my administration skills alongside PowerShell."
       },
       {

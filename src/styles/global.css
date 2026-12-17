@@ -978,15 +978,18 @@
   z-index: 2;
   display: block;
   width: 100%;
-  max-width: 26rem;
+  max-width: 28rem;
   margin-inline: auto;
+  /* Buffer inside the mask box so hover scaling never clips the top of the head or sleeves */
+  padding: 1.75rem 1rem 0;
+  margin-top: -1.75rem;
   -webkit-mask-image: linear-gradient(to bottom, #000 86%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 86%, transparent 100%);
 }
 
 @media (min-width: 1024px) {
   .hero-cutout-picture {
-    max-width: 34rem;
+    max-width: 36rem;
     width: 112%;
     -webkit-mask-image: linear-gradient(to bottom, #000 89%, transparent 100%);
     mask-image: linear-gradient(to bottom, #000 89%, transparent 100%);
@@ -999,6 +1002,7 @@
   height: auto;
   object-fit: contain;
   object-position: bottom center;
+  transform-origin: bottom center;
   filter: drop-shadow(0 26px 40px rgba(15, 23, 42, 0.26));
   transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -1008,7 +1012,7 @@
 }
 
 .hero-cutout-stage:hover .hero-cutout-img {
-  transform: translateY(-5px) scale(1.015);
+  transform: scale(1.018);
 }
 
 /* Crisp glowing horizon seam along the bottom edge of the Hero */

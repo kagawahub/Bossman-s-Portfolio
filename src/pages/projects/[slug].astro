@@ -102,11 +102,12 @@ const site = siteRaw as SiteData;
           theme={project.visualTheme}
           title={project.title}
           hasPlaceholder={project.hasPlaceholderMedia}
+          showCover
         />
       </div>
 
       {project.hasPlaceholderMedia && (
-        <p class="placeholder-badge mt-4 rounded-xl px-4 py-3 text-xs leading-relaxed sm:text-sm">
+        <p class="mt-3 rounded-xl border border-line bg-surface/80 px-4 py-2.5 text-xs leading-relaxed text-ink-secondary">
           {project.placeholderNote}
         </p>
       )}

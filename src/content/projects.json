@@ -36,7 +36,7 @@
     "repoUrl": "",
     "visualTheme": "analytics",
     "hasPlaceholderMedia": true,
-    "placeholderNote": "[PLACEHOLDER: Add anonymized screenshots of your Power BI dashboard (with any sensitive company data masked) in public/images/projects/ and update src/content/projects.json.]",
+    "placeholderNote": "Note: The cover above is an illustrative preview shown while anonymized Power BI screenshots are being prepared for publication.",
     "gallery": [
       {
         "title": "Executive KPI Overview",
@@ -94,7 +94,7 @@
     "repoUrl": "https://github.com/kagawahub",
     "visualTheme": "voting",
     "hasPlaceholderMedia": true,
-    "placeholderNote": "[PLACEHOLDER: Add screenshots of the GCTU Online Voting System login screen, voter ballot page, and admin results dashboard in public/images/projects/.]",
+    "placeholderNote": "Note: The cover above is an illustrative preview shown while screenshots of the GCTU Online Voting System are being prepared for publication.",
     "gallery": [
       {
         "title": "Voter Authentication & Ballot Flow",
@@ -152,7 +152,7 @@
     "repoUrl": "https://github.com/kagawahub",
     "visualTheme": "web",
     "hasPlaceholderMedia": true,
-    "placeholderNote": "[PLACEHOLDER: Replace with real Figma wireframe exports and desktop/mobile screenshots of your WordPress or HTML/CSS/SASS websites.]",
+    "placeholderNote": "Note: The cover above is an illustrative preview shown while exported Figma wireframes and live website screenshots are being prepared for publication.",
     "gallery": [
       {
         "title": "Figma Wireframes & User Flows",

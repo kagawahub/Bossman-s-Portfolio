@@ -1,14 +1,45 @@
 ---
+import { Picture } from 'astro:assets';
+import projectKpiDashboard from '../assets/images/project-kpi-dashboard.jpg';
+import projectVotingSystem from '../assets/images/project-voting-system.jpg';
+import projectWebDesign from '../assets/images/project-web-design.jpg';
+
 interface Props {
   theme: 'analytics' | 'voting' | 'web';
   title: string;
   image?: string;
   alt?: string;
   hasPlaceholder?: boolean;
+  showCover?: boolean;
   compact?: boolean;
 }
 
-const { theme, title, image, alt, hasPlaceholder = true, compact = false } = Astro.props;
+const {
+  theme,
+  title,
+  image,
+  alt,
+  hasPlaceholder = true,
+  showCover = false,
+  compact = false,
+} = Astro.props;
+
+const coverMap = {
+  analytics: {
+    src: projectKpiDashboard,
+    alt: 'Concept preview showing a dark-mode KPI analytics dashboard on a laptop screen with charts and summary metrics',
+  },
+  voting: {
+    src: projectVotingSystem,
+    alt: 'Concept preview showing a verified digital ballot voting interface on a laptop and smartphone',
+  },
+  web: {
+    src: projectWebDesign,
+    alt: 'Concept preview showing a responsive website across a laptop, a Figma wireframe tablet, and a smartphone',
+  },
+} as const;
+
+const cover = showCover ? coverMap[theme] : null;
 ---
 
 <div
@@ -26,6 +57,18 @@ const { theme, title, image, alt, hasPlaceholder = true, compact = false } = Ast
       width="1200"
       height="750"
       class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+    />
+  ) : cover ? (
+    <Picture
+      src={cover.src}
+      alt={alt ?? cover.alt}
+      formats={['avif', 'webp']}
+      widths={compact ? [480, 760, 1080] : [800, 1200, 1440]}
+      sizes={compact ? '(min-width: 1024px) 360px, (min-width: 768px) 46vw, 94vw' : '(min-width: 1152px) 1088px, 94vw'}
+      loading={compact ? 'lazy' : 'eager'}
+      decoding="async"
+      pictureAttributes={{ class: 'block h-full w-full' }}
+      class="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
     />
   ) : (
     <div class="relative flex h-full w-full flex-col justify-between p-5 sm:p-6">

@@ -69,13 +69,18 @@ export interface SkillGroup {
 }
 
 export interface ExperienceItem {
+  slug: string;
   role: string;
   organization: string;
   location: string;
   period: string;
+  type: string;
+  icon: IconName;
   current?: boolean;
   impact: string;
+  overview: string;
   highlights: string[];
+  tools: string[];
 }
 
 export interface EducationItem {

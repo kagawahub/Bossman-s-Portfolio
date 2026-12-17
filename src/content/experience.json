@@ -1,75 +1,143 @@
 {
   "work": [
     {
+      "slug": "totalenergies-ghana",
       "role": "IT Support Analyst (National Service Personnel)",
       "organization": "TotalEnergies Ghana PLC",
       "location": "Accra",
       "period": "Dec 2025 to Present (Extension)",
+      "type": "National Service",
+      "icon": "shield",
       "current": true,
       "impact": "Supporting uninterrupted enterprise operations through responsive frontline help desk support, Power BI operational dashboards, and structured incident documentation.",
+      "overview": "I support corporate teams across TotalEnergies Ghana PLC by handling daily technical requests, maintaining workstations, and keeping IT operations running smoothly. Alongside frontline support, I build Power BI dashboards for operational reporting and document incident resolutions so the team can resolve repeat issues faster.",
       "highlights": [
         "Resolve daily user technical issues and deliver calm frontline support across corporate teams.",
         "Install, configure, and maintain IT workstations and equipment, and assist with network troubleshooting.",
         "Developed Power BI reports and dashboards to support operational reporting and management decisions.",
         "Document IT incidents and resolutions to strengthen team knowledge sharing and resolve repeat issues faster."
+      ],
+      "tools": [
+        "Help Desk Support",
+        "Windows",
+        "Microsoft 365",
+        "Active Directory",
+        "Power BI",
+        "Network Troubleshooting",
+        "Incident Documentation"
       ]
     },
     {
+      "slug": "manners-on-point",
       "role": "Tech & Operations Support Lead",
       "organization": "Manners on Point School of Etiquette",
       "location": "Spintex, Accra",
       "period": "Nov 2024 to Present",
+      "type": "Operations & IT",
+      "icon": "sliders",
       "current": true,
       "impact": "Keeping technology, daily operations, and security hygiene running reliably across the school.",
+      "overview": "I oversee everyday technical and operations support for the school, making sure staff equipment, software, and daily workflows stay dependable. I also carry out routine system maintenance and encourage practical security habits to protect organizational systems and data.",
       "highlights": [
         "Provide practical IT support and troubleshoot hardware, software, and operational technology issues.",
         "Coordinate operational activities and perform routine system maintenance to maximize equipment availability.",
         "Promote security awareness and practical IT best practices to safeguard systems and organizational data."
+      ],
+      "tools": [
+        "IT Support",
+        "Hardware & Software",
+        "System Maintenance",
+        "Operations Coordination",
+        "Security Awareness"
       ]
     },
     {
+      "slug": "adansi-travels",
       "role": "IT Intern",
       "organization": "Adansi Travels",
       "location": "East Legon, Accra",
       "period": "Oct 2025 to Nov 2025",
+      "type": "Internship",
+      "icon": "compass",
       "impact": "Bridged application quality assurance, UI wireframing in Figma, and daily technical support.",
+      "overview": "During my internship at Adansi Travels, I worked across application testing, UI wireframing, and routine IT support. I tested web and business tools to catch bugs early, mapped clear website layouts and user flows in Figma, and assisted staff with everyday technical issues.",
       "highlights": [
         "Tested web and business applications to uncover bugs, verify functionality, and maintain software quality.",
         "Created Figma wireframes mapping website and application layouts and clear user flows.",
         "Assisted with IT operations, troubleshooting, and routine user support."
+      ],
+      "tools": [
+        "Figma",
+        "UI Wireframing",
+        "QA Testing",
+        "IT Operations",
+        "User Support"
       ]
     },
     {
+      "slug": "datus-complex-school",
       "role": "Computing Teacher",
       "organization": "Datus Complex School",
       "location": "Bubiashie, Accra",
       "period": "Jul 2023 to Dec 2023",
+      "type": "Teaching",
+      "icon": "graduation-cap",
       "impact": "Translated core computing theory and practical lab skills into engaging, structured lessons.",
+      "overview": "I taught computing at Datus Complex School, preparing structured lesson plans aligned with the curriculum for both classroom theory and practical lab sessions. I also assessed student progress through exercises, assignments, and exams while mentoring learners in practical computing skills.",
       "highlights": [
         "Prepared lesson plans aligned with the curriculum and delivered both theoretical and practical computing classes.",
         "Assessed student progress through exercises, assignments, and exams while mentoring practical skills."
+      ],
+      "tools": [
+        "Lesson Planning",
+        "Computing Theory",
+        "Practical Lab Instruction",
+        "Student Assessment",
+        "Mentoring"
       ]
     },
     {
+      "slug": "brich-company",
       "role": "Marketing Executive",
       "organization": "Brich Company Limited",
       "location": "Tabora No.6, Accra",
       "period": "Feb 2023 to Jul 2023",
+      "type": "Customer Experience",
+      "icon": "users",
       "impact": "Strengthened customer communication and digital onboarding experience on the TUATUAGYE platform.",
+      "overview": "At Brich Company Limited, I focused on digital customer onboarding and clear communication for the TUATUAGYE platform. I registered new users, guided them through key platform features, and worked with teammates on ways to strengthen satisfaction and retention.",
       "highlights": [
         "Registered and onboarded customers onto the TUATUAGYE platform and guided them through key features.",
         "Collaborated with teammates on ideas to improve customer satisfaction and retention."
+      ],
+      "tools": [
+        "TUATUAGYE Platform",
+        "Customer Onboarding",
+        "Communication",
+        "Team Collaboration",
+        "Customer Retention"
       ]
     },
     {
+      "slug": "git-plus-ghana",
       "role": "Developer Intern",
       "organization": "GIT Plus Ghana",
       "location": "Circle, Accra",
       "period": "Sep 2022 to Oct 2022",
+      "type": "Internship",
+      "icon": "code",
       "impact": "Built and refined responsive WordPress websites tuned for desktop, tablet, and mobile visitors.",
+      "overview": "As a developer intern at GIT Plus Ghana, I contributed to building, customizing, and maintaining WordPress websites. I tested live site functionality, resolved usability issues, and checked responsive layouts so pages worked cleanly across desktop, tablet, and mobile screens.",
       "highlights": [
         "Assisted in developing, customizing, and maintaining WordPress websites and content updates.",
         "Tested live website functionality, fixed usability defects, and optimized responsive layouts across devices."
+      ],
+      "tools": [
+        "WordPress",
+        "Responsive Design",
+        "Usability Testing",
+        "Website Maintenance",
+        "Content Updates"
       ]
     }
   ],

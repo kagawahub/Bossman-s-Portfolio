@@ -384,6 +384,39 @@
   max-width: min(42rem, calc(100vw - 2rem));
 }
 
+/* Compact interactive Professional Experience cards */
+.experience-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.experience-card::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 2.5px;
+  background: linear-gradient(90deg, var(--accent), rgba(20, 184, 166, 0.85));
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.experience-card-current::before,
+.experience-card:hover::before,
+.experience-card:focus-visible::before {
+  opacity: 1;
+}
+
+.experience-card-current {
+  border-color: #bfdbfe;
+  background: linear-gradient(180deg, rgba(219, 234, 254, 0.34) 0%, var(--bg-surface) 38%);
+}
+
+[data-theme="dark"] .experience-card-current {
+  border-color: rgba(96, 165, 250, 0.32);
+  background: linear-gradient(180deg, rgba(59, 130, 246, 0.1) 0%, var(--bg-surface) 42%);
+}
+
 /* Editorial "How I approach my work" asymmetric showcase */
 .approach-stage {
   position: relative;
@@ -1101,6 +1134,7 @@
 
   .card-surface,
   .card-interactive:hover,
+  .experience-card::before,
   .fact-spotlight,
   .fact-spotlight:hover,
   .approach-card,

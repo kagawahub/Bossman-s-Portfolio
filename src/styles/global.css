@@ -365,6 +365,10 @@
   -webkit-backdrop-filter: blur(4px);
 }
 
+.site-dialog-wide {
+  max-width: min(42rem, calc(100vw - 2rem));
+}
+
 .portrait-frame {
   box-shadow: var(--shadow-lg);
   border: 1px solid var(--border-subtle);

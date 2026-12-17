@@ -52,11 +52,19 @@ export interface SiteData {
   nav: NavItem[];
 }
 
+export interface SkillDetail {
+  skill: string;
+  usage: string;
+}
+
 export interface SkillGroup {
+  slug: string;
   category: string;
   icon: IconName;
   summary: string;
+  overview: string;
   items: string[];
+  details: SkillDetail[];
 }
 
 export interface ExperienceItem {

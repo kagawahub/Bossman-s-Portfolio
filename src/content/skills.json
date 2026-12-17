@@ -1,8 +1,10 @@
 [
   {
+    "slug": "it-support-admin",
     "category": "IT Support & Administration",
     "icon": "shield",
     "summary": "Reliable daily user support, endpoint setup and maintenance, and clear incident documentation.",
+    "overview": "This is the core of my daily work at TotalEnergies Ghana PLC and Manners on Point School of Etiquette. I focus on resolving issues calmly, keeping workstations healthy, and documenting fixes so teams experience fewer interruptions.",
     "items": [
       "Frontline Help Desk Support",
       "Hardware & Software Troubleshooting",
@@ -11,12 +13,44 @@
       "Active Directory Basics",
       "System Maintenance & Asset Documentation",
       "Security Awareness & Best Practices"
+    ],
+    "details": [
+      {
+        "skill": "Frontline Help Desk Support",
+        "usage": "Respond to daily staff technical requests, diagnose root causes calmly, and keep office operations moving without unnecessary delays."
+      },
+      {
+        "skill": "Hardware & Software Troubleshooting",
+        "usage": "Install, configure, and repair workstations, peripherals, and everyday business applications when issues come up."
+      },
+      {
+        "skill": "Windows Environments",
+        "usage": "Support Windows desktops and laptops across corporate and school settings, including updates, user setup, and system configuration."
+      },
+      {
+        "skill": "Microsoft 365 & Office Suite",
+        "usage": "Help users stay productive with Outlook, Teams, Word, Excel, and routine account or access issues."
+      },
+      {
+        "skill": "Active Directory Basics",
+        "usage": "Assist with standard user account checks, permissions, and access management, and I am actively expanding my administration skills alongside PowerShell."
+      },
+      {
+        "skill": "System Maintenance & Asset Documentation",
+        "usage": "Perform routine equipment checks and keep clear incident logs and asset records so repeat problems are solved faster."
+      },
+      {
+        "skill": "Security Awareness & Best Practices",
+        "usage": "Encourage safe everyday habits around passwords, updates, and data handling to protect organizational systems."
+      }
     ]
   },
   {
+    "slug": "web-design-dev",
     "category": "Web Design & Development",
     "icon": "code",
     "summary": "Responsive layouts, clear user flows, and maintainable websites built for desktop and mobile.",
+    "overview": "I design and build clean, responsive websites for individuals and institutions, drawing on my Computer Science background and internship work at GIT Plus Ghana and Adansi Travels. I care about clear structure, straightforward navigation, and interfaces that hold up on both phones and desktops.",
     "items": [
       "HTML5, CSS3 & SASS",
       "WordPress Development & Customization",
@@ -24,12 +58,40 @@
       "Responsive Web Design",
       "QA & Usability Testing",
       "Oracle APEX & SQL Web Apps"
+    ],
+    "details": [
+      {
+        "skill": "HTML5, CSS3 & SASS",
+        "usage": "Write structured markup and clean styling to build accessible pages, adjust layouts, and keep visual spacing consistent."
+      },
+      {
+        "skill": "WordPress Development & Customization",
+        "usage": "Customize themes, manage page layouts, and update content so organizations can keep their sites current with ease."
+      },
+      {
+        "skill": "Figma Wireframing & UI Layouts",
+        "usage": "Sketch website and application layouts and user flows early so structure and navigation are clear before coding begins."
+      },
+      {
+        "skill": "Responsive Web Design",
+        "usage": "Refine breakpoints and test pages across phones, tablets, and desktop screens so visitors get a smooth experience everywhere."
+      },
+      {
+        "skill": "QA & Usability Testing",
+        "usage": "Check buttons, forms, and workflows to catch bugs and layout snags before changes reach real users."
+      },
+      {
+        "skill": "Oracle APEX & SQL Web Apps",
+        "usage": "Built the GCTU Online Voting System with user registration, authentication, separate admin and voter access, and results visualization."
+      }
     ]
   },
   {
+    "slug": "data-analytics",
     "category": "Data Analytics & Reporting",
     "icon": "bar-chart",
     "summary": "Transforming operational spreadsheets and logs into interactive executive dashboards.",
+    "overview": "Alongside IT support, I use Excel and Power BI to turn scattered operational records into clear visual reports. At TotalEnergies Ghana PLC and through my KPI Review Analysis work, I build dashboards that help managers spot trends and make informed decisions quickly.",
     "items": [
       "Microsoft Power BI",
       "DAX Measures",
@@ -37,23 +99,71 @@
       "Microsoft Excel Reporting",
       "KPI & Operational Visualization",
       "Data Cleaning & Analysis"
+    ],
+    "details": [
+      {
+        "skill": "Microsoft Power BI",
+        "usage": "Build interactive operational dashboards with clear filters so managers can explore performance trends at a glance."
+      },
+      {
+        "skill": "DAX Measures",
+        "usage": "Write reusable calculations for KPI targets, variances, and comparisons across reporting periods."
+      },
+      {
+        "skill": "Power Query Data Transformation",
+        "usage": "Clean, shape, and standardize raw files into repeatable data pipelines instead of reformatting spreadsheets manually."
+      },
+      {
+        "skill": "Microsoft Excel Reporting",
+        "usage": "Organize source records, validate dashboard numbers against baseline sheets, and prepare clean summaries."
+      },
+      {
+        "skill": "KPI & Operational Visualization",
+        "usage": "Choose focused charts and layout hierarchy so stakeholders immediately see what is on track and what needs attention."
+      },
+      {
+        "skill": "Data Cleaning & Analysis",
+        "usage": "Check for missing values, inconsistent labels, and duplicates so every report is accurate and trustworthy."
+      }
     ]
   },
   {
+    "slug": "networking",
     "category": "Networking",
     "icon": "network",
     "summary": "Diagnosing connectivity issues and maintaining steady local office networks.",
+    "overview": "Reliable connectivity keeps every modern team working. I apply my networking fundamentals during daily IT support to trace dropouts, verify device settings, and get staff back online quickly.",
     "items": [
       "Networking Fundamentals",
       "TCP/IP Basics",
       "Network Troubleshooting",
       "Connectivity Diagnostics"
+    ],
+    "details": [
+      {
+        "skill": "Networking Fundamentals",
+        "usage": "Understand how workstations, switches, routers, and access points work together inside an office environment."
+      },
+      {
+        "skill": "TCP/IP Basics",
+        "usage": "Check IP addressing, gateway settings, and basic DNS behavior when a machine cannot reach internal resources or the internet."
+      },
+      {
+        "skill": "Network Troubleshooting",
+        "usage": "Isolate whether a connection issue comes from a single device, a cable, Wi Fi, or a wider network outage before escalating."
+      },
+      {
+        "skill": "Connectivity Diagnostics",
+        "usage": "Verify printer connections, shared network access, and steady internet availability for daily business tasks."
+      }
     ]
   },
   {
+    "slug": "core-strengths",
     "category": "Core Professional Strengths",
     "icon": "users",
     "summary": "People focused collaboration built across corporate IT, education, and customer service roles.",
+    "overview": "Working as an IT support analyst, computing teacher at Datus Complex School, and marketing executive at Brich Company Limited taught me that technology only succeeds when people feel supported and understood.",
     "items": [
       "Clear User Communication",
       "Calm Structured Troubleshooting",
@@ -61,6 +171,32 @@
       "Customer Service Mindset",
       "Punctuality & Reliability",
       "Adaptability & Continuous Learning"
+    ],
+    "details": [
+      {
+        "skill": "Clear User Communication",
+        "usage": "Explain technical steps in plain language so colleagues, students, and clients feel confident without getting lost in jargon."
+      },
+      {
+        "skill": "Calm Structured Troubleshooting",
+        "usage": "Stay composed when deadlines are tight or systems go down, working through checks step by step until things are resolved."
+      },
+      {
+        "skill": "Teamwork & Collaboration",
+        "usage": "Coordinate smoothly with IT peers, operations leads, and managers to share knowledge and complete projects on time."
+      },
+      {
+        "skill": "Customer Service Mindset",
+        "usage": "Treat every ticket, onboarding session, and website project with patience, empathy, and respect for the person asking for help."
+      },
+      {
+        "skill": "Punctuality & Reliability",
+        "usage": "Show up consistently, follow through on commitments, and keep routine maintenance and documentation up to date."
+      },
+      {
+        "skill": "Adaptability & Continuous Learning",
+        "usage": "Pick up new tools quickly and keep growing, currently expanding into deeper Active Directory workflows and PowerShell scripting."
+      }
     ]
   }
 ]

@@ -6,12 +6,6 @@ import siteRaw from '@content/site.json';
 import type { SiteData } from '@content/types';
 
 const site = siteRaw as SiteData;
-
-const focusAreas = [
-  { label: 'IT Support & M365', icon: 'shield' as const },
-  { label: 'Power BI Analytics', icon: 'bar-chart' as const },
-  { label: 'Web Development', icon: 'code' as const },
-];
 ---
 
 <section class="hero-backdrop relative overflow-hidden border-b border-line">
@@ -47,16 +41,6 @@ const focusAreas = [
         <p class="prose-measure mt-3.5 text-base leading-relaxed text-ink-secondary">
           {site.heroSummary}
         </p>
-
-        <!-- Core Focus Pills -->
-        <ul class="mt-6 flex flex-wrap gap-2.5" aria-label="Core areas of focus">
-          {focusAreas.map((area) => (
-            <li class="hero-focus-chip">
-              <Icon name={area.icon} class="h-4 w-4 text-accent" />
-              <span>{area.label}</span>
-            </li>
-          ))}
-        </ul>
 
         <!-- Primary & Secondary CTAs -->
         <div class="mt-8 flex flex-wrap items-center gap-3.5">

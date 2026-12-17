@@ -666,22 +666,6 @@
   box-shadow: 0 16px 36px -8px rgba(59, 130, 246, 0.72);
 }
 
-.hero-focus-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.4rem 0.8rem;
-  border-radius: 0.7rem;
-  border: 1px solid var(--border-subtle);
-  background-color: color-mix(in srgb, var(--bg-surface) 82%, transparent);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  box-shadow: var(--shadow-sm);
-}
-
 .hero-cutout-stage {
   position: relative;
   display: flex;

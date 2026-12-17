@@ -594,11 +594,201 @@
 }
 
 .hero-backdrop {
-  background-image: radial-gradient(
-    circle at 75% 20%,
-    var(--bg-accent-soft) 0%,
-    transparent 58%
-  );
+  position: relative;
+  background-color: var(--bg-page);
+  background-image:
+    radial-gradient(circle at 80% 24%, rgba(37, 99, 235, 0.14), transparent 46%),
+    radial-gradient(circle at 12% 82%, rgba(14, 165, 233, 0.1), transparent 42%),
+    radial-gradient(var(--border-subtle) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 26px 26px;
+}
+
+[data-theme="dark"] .hero-backdrop {
+  background-image:
+    radial-gradient(circle at 78% 26%, rgba(59, 130, 246, 0.24), transparent 46%),
+    radial-gradient(circle at 14% 84%, rgba(20, 184, 166, 0.14), transparent 44%),
+    radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 28px 28px;
+}
+
+/* Soft bottom fade so the hero grid blends seamlessly into the page */
+.hero-backdrop::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 5rem;
+  background: linear-gradient(to bottom, transparent, var(--bg-page));
+  pointer-events: none;
+}
+
+.hero-name-gradient {
+  background: linear-gradient(115deg, #0f172a 0%, #1d4ed8 58%, #0284c7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+[data-theme="dark"] .hero-name-gradient {
+  background: linear-gradient(115deg, #ffffff 0%, #93c5fd 58%, #5eead4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-cta-glow {
+  box-shadow: 0 10px 28px -8px rgba(37, 99, 235, 0.55);
+}
+
+.hero-cta-glow:hover {
+  box-shadow: 0 16px 36px -8px rgba(59, 130, 246, 0.72);
+}
+
+.hero-focus-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 0.7rem;
+  border: 1px solid var(--border-subtle);
+  background-color: color-mix(in srgb, var(--bg-surface) 82%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.hero-portrait-stage {
+  position: relative;
+}
+
+/* Soft dual-tone aura behind portrait */
+.hero-portrait-aura {
+  position: absolute;
+  inset: -1.25rem;
+  border-radius: 2rem;
+  background: radial-gradient(circle at 30% 20%, rgba(59, 130, 246, 0.34), transparent 58%),
+    radial-gradient(circle at 80% 85%, rgba(20, 184, 166, 0.26), transparent 55%);
+  filter: blur(28px);
+  opacity: 0.75;
+  pointer-events: none;
+  z-index: 0;
+}
+
+[data-theme="light"] .hero-portrait-aura {
+  opacity: 0.45;
+}
+
+/* Subtle offset architectural border frame */
+.hero-portrait-offset {
+  position: absolute;
+  inset: 0.75rem -0.75rem -0.75rem 0.75rem;
+  border-radius: 1.5rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+  pointer-events: none;
+  z-index: 0;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-portrait-stage:hover .hero-portrait-offset {
+  transform: translate(3px, 3px);
+}
+
+/* Luminous gradient hairline border around the portrait */
+.hero-portrait-ring {
+  position: relative;
+  z-index: 1;
+  padding: 2px;
+  border-radius: 1.375rem;
+  background: linear-gradient(145deg, rgba(96, 165, 250, 0.65), rgba(148, 163, 184, 0.18) 48%, rgba(45, 212, 191, 0.55));
+  box-shadow: var(--shadow-lg);
+}
+
+.hero-portrait-inner {
+  overflow: hidden;
+  border-radius: calc(1.375rem - 2px);
+  background-color: var(--bg-subtle);
+}
+
+/* Subtle bottom vignette on portrait so frosted caption reads cleanly */
+.hero-portrait-inner::after {
+  content: "";
+  position: absolute;
+  inset-inline: 2px;
+  bottom: 2px;
+  height: 36%;
+  border-radius: 0 0 calc(1.375rem - 2px) calc(1.375rem - 2px);
+  background: linear-gradient(to top, rgba(11, 17, 32, 0.58), transparent);
+  pointer-events: none;
+}
+
+.hero-glass-card {
+  position: relative;
+  z-index: 2;
+  background-color: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-md);
+}
+
+[data-theme="dark"] .hero-glass-card {
+  background-color: rgba(15, 23, 42, 0.82);
+  border-color: rgba(148, 163, 184, 0.22);
+}
+
+.hero-social-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 0.625rem;
+  border: 1px solid var(--border-subtle);
+  background-color: color-mix(in srgb, var(--bg-surface) 78%, transparent);
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  transition: border-color 180ms ease, color 180ms ease, transform 180ms ease, background-color 180ms ease;
+}
+
+.hero-social-pill:hover {
+  border-color: var(--accent);
+  color: var(--text-primary);
+  background-color: var(--bg-surface);
+  transform: translateY(-1px);
+}
+
+@keyframes availability-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.availability-dot-pulse {
+  position: relative;
+  display: inline-flex;
+  width: 0.5rem;
+  height: 0.5rem;
+}
+
+.availability-dot-pulse::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background-color: var(--status-dot);
+  animation: availability-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
 /* Subtle scroll-reveal animation (non-blocking when JS is disabled or reduced motion is preferred) */
@@ -632,12 +822,20 @@
   .approach-icon-ring,
   .approach-numeral,
   .approach-rule,
+  .hero-portrait-offset,
+  .hero-social-pill,
+  .hero-social-pill:hover,
   .btn-primary,
   .btn-primary:hover,
   .btn-secondary,
   .btn-secondary:hover {
     transition: none;
     transform: none;
+  }
+
+  .availability-dot-pulse::before {
+    animation: none;
+    opacity: 0;
   }
 }
 

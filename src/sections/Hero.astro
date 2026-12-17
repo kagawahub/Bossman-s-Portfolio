@@ -6,37 +6,56 @@ import siteRaw from '@content/site.json';
 import type { SiteData } from '@content/types';
 
 const site = siteRaw as SiteData;
+
+const focusAreas = [
+  { label: 'IT Support & M365', icon: 'shield' as const },
+  { label: 'Power BI Analytics', icon: 'bar-chart' as const },
+  { label: 'Web Development', icon: 'code' as const },
+];
 ---
 
 <section class="hero-backdrop relative overflow-hidden border-b border-line">
-  <div class="container-site py-14 sm:py-20 lg:py-24">
-    <div class="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
+  <div class="container-site relative z-10 py-14 sm:py-20 lg:py-24">
+    <div class="grid items-center gap-12 lg:grid-cols-12 lg:gap-12">
       <!-- Copy Column -->
       <div class="lg:col-span-7">
-        <div class="availability-pill mb-6 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold sm:text-sm">
-          <span class="availability-dot h-2 w-2 rounded-full" aria-hidden="true"></span>
+        <div class="availability-pill mb-6 inline-flex items-center gap-2.5 rounded-full px-3.5 py-1.5 text-xs font-semibold sm:text-sm">
+          <span class="availability-dot-pulse" aria-hidden="true">
+            <span class="availability-dot h-2 w-2 rounded-full"></span>
+          </span>
           <span>{site.availabilityShort} · {site.location}</span>
         </div>
 
-        <p class="mb-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-accent sm:text-sm">
-          {site.role}
+        <p class="mb-3 flex items-center gap-2.5 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-accent sm:text-sm">
+          <span class="h-px w-6 bg-accent" aria-hidden="true"></span>
+          <span>{site.role}</span>
         </p>
 
-        <h1 class="text-4xl font-extrabold tracking-tight text-ink sm:text-5xl lg:text-[3.35rem] lg:leading-[1.08]">
-          Hi, I’m {site.name}.
+        <h1 class="text-4xl font-extrabold tracking-tight text-ink sm:text-5xl lg:text-[3.5rem] lg:leading-[1.06]">
+          Hi, I’m <span class="hero-name-gradient">{site.name}.</span>
         </h1>
 
         <p class="prose-measure mt-5 text-lg font-medium leading-relaxed text-ink sm:text-xl">
           {site.oneLinePitch}
         </p>
 
-        <p class="prose-measure mt-4 text-base leading-relaxed text-ink-secondary">
+        <p class="prose-measure mt-3.5 text-base leading-relaxed text-ink-secondary">
           {site.heroSummary}
         </p>
 
+        <!-- Core Focus Pills -->
+        <ul class="mt-6 flex flex-wrap gap-2.5" aria-label="Core areas of focus">
+          {focusAreas.map((area) => (
+            <li class="hero-focus-chip">
+              <Icon name={area.icon} class="h-4 w-4 text-accent" />
+              <span>{area.label}</span>
+            </li>
+          ))}
+        </ul>
+
         <!-- Primary & Secondary CTAs -->
         <div class="mt-8 flex flex-wrap items-center gap-3.5">
-          <a href="#work" class="btn-primary">
+          <a href="#work" class="btn-primary hero-cta-glow">
             <span>View my work</span>
             <Icon name="arrow-right" class="h-4.5 w-4.5" />
           </a>
@@ -54,12 +73,9 @@ const site = siteRaw as SiteData;
           </a>
         </div>
 
-        <!-- Quick Credibility / Contact Strip -->
-        <div class="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line pt-6 text-sm text-ink-secondary">
-          <a
-            href={`mailto:${site.contact.email}`}
-            class="inline-flex items-center gap-2 transition-colors hover:text-accent"
-          >
+        <!-- Quick Contact Pills -->
+        <div class="mt-10 flex flex-wrap items-center gap-2.5 border-t border-line/80 pt-6">
+          <a href={`mailto:${site.contact.email}`} class="hero-social-pill">
             <Icon name="mail" class="h-4 w-4 text-accent" />
             <span>{site.contact.email}</span>
           </a>
@@ -67,7 +83,7 @@ const site = siteRaw as SiteData;
             href={site.contact.linkedin}
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 transition-colors hover:text-accent"
+            class="hero-social-pill"
           >
             <Icon name="linkedin" class="h-4 w-4 text-accent" />
             <span>LinkedIn</span>
@@ -76,7 +92,7 @@ const site = siteRaw as SiteData;
             href={site.contact.github}
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 transition-colors hover:text-accent"
+            class="hero-social-pill"
           >
             <Icon name="github" class="h-4 w-4 text-accent" />
             <span>GitHub</span>
@@ -85,29 +101,36 @@ const site = siteRaw as SiteData;
       </div>
 
       <!-- Portrait Column -->
-      <div class="mx-auto w-full max-w-sm lg:col-span-5 lg:max-w-none">
-        <div class="relative">
-          <div class="portrait-frame overflow-hidden rounded-2xl bg-subtle">
-            <Picture
-              src={heroPortrait}
-              widths={[400, 640, 880]}
-              sizes="(max-width: 1024px) 90vw, 440px"
-              formats={['avif', 'webp']}
-              alt="Portrait of Bossman Owusu Amoako outdoors with arms crossed in a navy t-shirt in front of greenery and a modern building"
-              loading="eager"
-              fetchpriority="high"
-              decoding="sync"
-              class="aspect-[4/5] w-full object-cover object-center"
-            />
+      <div class="mx-auto w-full max-w-sm pr-2 pb-2 lg:col-span-5 lg:max-w-none lg:pr-3">
+        <div class="hero-portrait-stage">
+          <div class="hero-portrait-aura" aria-hidden="true"></div>
+          <div class="hero-portrait-offset hidden sm:block" aria-hidden="true"></div>
+
+          <div class="hero-portrait-ring">
+            <div class="hero-portrait-inner">
+              <Picture
+                src={heroPortrait}
+                widths={[400, 640, 880]}
+                sizes="(max-width: 1024px) 90vw, 440px"
+                formats={['avif', 'webp']}
+                alt="Portrait of Bossman Owusu Amoako outdoors with arms crossed in a navy t-shirt in front of greenery and a modern building"
+                loading="eager"
+                fetchpriority="high"
+                decoding="sync"
+                class="aspect-[4/5] w-full object-cover object-center"
+              />
+            </div>
           </div>
 
-          <!-- Compact Role Caption Card -->
-          <div class="card-surface mt-4 flex items-center justify-between gap-4 rounded-xl px-4 py-3">
-            <div>
-              <p class="text-xs font-medium text-ink-muted">Currently supporting IT at</p>
-              <p class="text-sm font-semibold text-ink">TotalEnergies Ghana PLC</p>
+          <!-- Frosted Glass Current Role Card -->
+          <div class="hero-glass-card mx-3 -mt-12 flex items-center justify-between gap-3 rounded-xl px-4 py-3 sm:mx-4 sm:-mt-14">
+            <div class="min-w-0">
+              <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
+                Currently at
+              </p>
+              <p class="truncate text-sm font-bold text-ink">TotalEnergies Ghana PLC</p>
             </div>
-            <span class="inline-flex items-center gap-1 rounded-md bg-accent-soft px-2.5 py-1 font-mono text-xs font-semibold text-accent">
+            <span class="inline-flex shrink-0 items-center gap-1 rounded-lg bg-accent-soft px-2.5 py-1 font-mono text-xs font-semibold text-accent">
               <Icon name="map-pin" class="h-3.5 w-3.5" />
               Accra
             </span>

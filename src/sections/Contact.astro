@@ -38,6 +38,7 @@ const supabaseEndpoint = supabaseUrl && supabaseKey ? `${supabaseUrl}/rest/v1/${
               <div class="group flex items-center gap-2 rounded-xl border border-line bg-page p-2 pr-3 transition-colors hover:border-accent">
                 <a
                   href={`mailto:${site.contact.email}?subject=${encodeURIComponent('Portfolio Inquiry')}`}
+                  title={`Open your mail app to email ${site.contact.email}`}
                   class="flex min-w-0 flex-1 items-center gap-3 rounded-lg p-1.5"
                 >
                   <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent transition-transform group-hover:scale-105">
@@ -49,9 +50,6 @@ const supabaseEndpoint = supabaseUrl && supabaseKey ? `${supabaseUrl}/rest/v1/${
                       {site.contact.email}
                     </p>
                   </div>
-                  <span class="hidden shrink-0 text-ink-muted transition-all group-hover:translate-x-0.5 group-hover:text-accent sm:inline-flex" aria-hidden="true">
-                    <Icon name="external-link" class="h-4 w-4" />
-                  </span>
                 </a>
                 <button
                   type="button"

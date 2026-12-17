@@ -7,36 +7,36 @@
  */
 
 :root {
-  --bg-page: #f8fafc;
+  --bg-page: #eef2f8;
   --bg-surface: #ffffff;
-  --bg-subtle: #f1f5f9;
-  --bg-accent-soft: #eff6ff;
-  --bg-header: rgba(248, 250, 252, 0.94);
+  --bg-subtle: #e2e8f3;
+  --bg-accent-soft: #dbeafe;
+  --bg-header: rgba(238, 242, 248, 0.88);
 
-  --border-subtle: #e2e8f0;
-  --border-strong: #cbd5e1;
+  --border-subtle: #d3dceb;
+  --border-strong: #b6c5dc;
 
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
+  --text-primary: #0b1222;
+  --text-secondary: #334155;
+  --text-muted: #52627a;
 
   --accent: #1d4ed8;
-  --accent-hover: #1e40af;
+  --accent-hover: #1e3a8a;
   --accent-text: #ffffff;
   --accent-ring: rgba(29, 78, 216, 0.35);
 
-  --status-bg: #ecfdf5;
-  --status-border: #a7f3d0;
+  --status-bg: #d1fae5;
+  --status-border: #6ee7b7;
   --status-text: #065f46;
-  --status-dot: #10b981;
+  --status-dot: #059669;
 
-  --placeholder-bg: #fffbeb;
-  --placeholder-border: #fde68a;
+  --placeholder-bg: #fef3c7;
+  --placeholder-border: #fcd34d;
   --placeholder-text: #92400e;
 
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 8px 24px -6px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
-  --shadow-lg: 0 20px 44px -12px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.06);
+  --shadow-sm: 0 2px 6px -1px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(29, 78, 216, 0.05);
+  --shadow-md: 0 14px 32px -10px rgba(15, 23, 42, 0.13), 0 4px 10px -4px rgba(29, 78, 216, 0.09);
+  --shadow-lg: 0 28px 56px -16px rgba(15, 23, 42, 0.2), 0 8px 18px -6px rgba(29, 78, 216, 0.12);
 
   --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
@@ -175,15 +175,24 @@
 .site-header {
   background-color: var(--bg-header);
   border-bottom: 1px solid var(--border-subtle);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 4px 20px -12px rgba(15, 23, 42, 0.16);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+[data-theme="dark"] .site-header {
+  box-shadow: none;
 }
 
 .card-surface {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  box-shadow: var(--shadow-sm);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), var(--shadow-sm);
   transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+}
+
+[data-theme="dark"] .card-surface {
+  box-shadow: var(--shadow-sm);
 }
 
 .card-interactive:hover {
@@ -251,11 +260,17 @@
 }
 
 .fact-spotlight {
+  background: linear-gradient(135deg, #dbeafe 0%, #eff6ff 42%, #ffffff 100%);
+  border: 1px solid #bfdbfe;
+  border-left: 3.5px solid var(--accent);
+  box-shadow: var(--shadow-sm);
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+
+[data-theme="dark"] .fact-spotlight {
   background: linear-gradient(135deg, var(--bg-accent-soft) 0%, var(--bg-surface) 85%);
   border: 1px solid var(--border-subtle);
   border-left: 3px solid var(--accent);
-  box-shadow: var(--shadow-sm);
-  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
 }
 
 .fact-spotlight:hover {
@@ -374,14 +389,15 @@
   position: relative;
   overflow: hidden;
   border-radius: 1.5rem;
-  border: 1px solid var(--border-subtle);
-  background-color: var(--bg-surface);
+  border: 1px solid #c5d4ea;
+  background-color: #e4ecf8;
   background-image:
-    radial-gradient(circle at 12% 10%, rgba(59, 130, 246, 0.14), transparent 42%),
-    radial-gradient(circle at 88% 92%, rgba(14, 165, 233, 0.12), transparent 44%),
-    radial-gradient(var(--border-subtle) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 22px 22px;
-  box-shadow: var(--shadow-md);
+    radial-gradient(circle at 10% 8%, rgba(37, 99, 235, 0.22), transparent 44%),
+    radial-gradient(circle at 90% 92%, rgba(20, 184, 166, 0.18), transparent 46%),
+    radial-gradient(circle at 52% 48%, rgba(99, 102, 241, 0.08), transparent 55%),
+    radial-gradient(rgba(15, 23, 42, 0.11) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 22px 22px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), var(--shadow-md);
 }
 
 [data-theme="dark"] .approach-stage {
@@ -404,10 +420,10 @@
   justify-content: space-between;
   overflow: hidden;
   border-radius: 1.125rem;
-  border: 1px solid var(--border-subtle);
-  background: linear-gradient(155deg, var(--bg-surface) 0%, var(--bg-page) 100%);
+  border: 1px solid #cfdbee;
+  background: linear-gradient(155deg, #ffffff 0%, #f6f9fe 100%);
   padding: 1.5rem;
-  box-shadow: var(--shadow-sm);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), var(--shadow-sm);
   transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 260ms ease,
     box-shadow 260ms ease;
@@ -469,49 +485,53 @@
 
 /* Refined tonal palette for the 4 principles */
 .approach-card--1 {
-  --card-glow: rgba(59, 130, 246, 0.28);
-  --card-line: #3b82f6;
-  --card-tint: rgba(59, 130, 246, 0.12);
-  --card-ink: #1d4ed8;
+  --card-glow: rgba(37, 99, 235, 0.34);
+  --card-line: #2563eb;
+  --card-tint: rgba(37, 99, 235, 0.14);
+  --card-ink: #1e40af;
 }
 
 .approach-card--2 {
-  --card-glow: rgba(14, 165, 233, 0.28);
-  --card-line: #0ea5e9;
-  --card-tint: rgba(14, 165, 233, 0.12);
+  --card-glow: rgba(2, 132, 199, 0.34);
+  --card-line: #0284c7;
+  --card-tint: rgba(2, 132, 199, 0.14);
   --card-ink: #0369a1;
 }
 
 .approach-card--3 {
-  --card-glow: rgba(99, 102, 241, 0.28);
-  --card-line: #6366f1;
-  --card-tint: rgba(99, 102, 241, 0.12);
-  --card-ink: #4338ca;
+  --card-glow: rgba(79, 70, 229, 0.34);
+  --card-line: #4f46e5;
+  --card-tint: rgba(79, 70, 229, 0.14);
+  --card-ink: #3730a3;
 }
 
 .approach-card--4 {
-  --card-glow: rgba(20, 184, 166, 0.28);
-  --card-line: #14b8a6;
-  --card-tint: rgba(20, 184, 166, 0.12);
-  --card-ink: #0f766e;
+  --card-glow: rgba(13, 148, 136, 0.34);
+  --card-line: #0d9488;
+  --card-tint: rgba(13, 148, 136, 0.14);
+  --card-ink: #115e59;
 }
 
 [data-theme="dark"] .approach-card--1 {
+  --card-line: #3b82f6;
   --card-ink: #93c5fd;
   --card-tint: rgba(59, 130, 246, 0.16);
 }
 
 [data-theme="dark"] .approach-card--2 {
+  --card-line: #0ea5e9;
   --card-ink: #7dd3fc;
   --card-tint: rgba(14, 165, 233, 0.16);
 }
 
 [data-theme="dark"] .approach-card--3 {
+  --card-line: #6366f1;
   --card-ink: #a5b4fc;
   --card-tint: rgba(99, 102, 241, 0.16);
 }
 
 [data-theme="dark"] .approach-card--4 {
+  --card-line: #14b8a6;
   --card-ink: #5eead4;
   --card-tint: rgba(20, 184, 166, 0.16);
 }
@@ -595,15 +615,17 @@
 
 .hero-backdrop {
   position: relative;
-  background-color: var(--bg-page);
+  background-color: #e6ecf6;
   background-image:
-    radial-gradient(circle at 80% 24%, rgba(37, 99, 235, 0.14), transparent 46%),
-    radial-gradient(circle at 12% 82%, rgba(14, 165, 233, 0.1), transparent 42%),
-    radial-gradient(var(--border-subtle) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 26px 26px;
+    radial-gradient(circle at 80% 22%, rgba(37, 99, 235, 0.24), transparent 46%),
+    radial-gradient(circle at 12% 84%, rgba(14, 165, 233, 0.18), transparent 44%),
+    radial-gradient(circle at 54% 92%, rgba(20, 184, 166, 0.12), transparent 40%),
+    radial-gradient(rgba(15, 23, 42, 0.12) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
 }
 
 [data-theme="dark"] .hero-backdrop {
+  background-color: var(--bg-page);
   background-image:
     radial-gradient(circle at 78% 26%, rgba(59, 130, 246, 0.24), transparent 46%),
     radial-gradient(circle at 14% 84%, rgba(20, 184, 166, 0.14), transparent 44%),
@@ -623,7 +645,7 @@
 }
 
 .hero-name-gradient {
-  background: linear-gradient(115deg, #0f172a 0%, #1d4ed8 58%, #0284c7 100%);
+  background: linear-gradient(115deg, #0b1222 0%, #1d4ed8 54%, #0f766e 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -678,7 +700,7 @@
 }
 
 [data-theme="light"] .hero-portrait-aura {
-  opacity: 0.45;
+  opacity: 0.72;
 }
 
 /* Subtle offset architectural border frame */

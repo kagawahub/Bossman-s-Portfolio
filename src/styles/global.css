@@ -978,6 +978,10 @@
   animation-delay: 4s;
 }
 
+.hero-float-badge--d5 {
+  animation-delay: 2s;
+}
+
 [data-theme="dark"] .hero-float-badge {
   background-color: rgba(15, 23, 42, 0.78);
   border-color: rgba(148, 163, 184, 0.26);

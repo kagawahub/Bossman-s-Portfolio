@@ -317,6 +317,54 @@
   border-radius: 9999px;
 }
 
+/* Testimonial moderation status badges */
+.badge-status-pending {
+  background-color: var(--placeholder-bg);
+  color: var(--placeholder-text);
+  border: 1px solid var(--placeholder-border);
+}
+
+.badge-status-approved {
+  background-color: var(--status-bg);
+  color: var(--status-text);
+  border: 1px solid var(--status-border);
+}
+
+.badge-status-hidden {
+  background-color: var(--bg-page);
+  color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
+}
+
+/* Hide scrollbars cleanly for horizontal snap carousels */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Native accessible modal dialog styling */
+.site-dialog {
+  margin: auto;
+  padding: 0;
+  border: none;
+  background: transparent;
+  max-width: min(34rem, calc(100vw - 2rem));
+  width: 100%;
+  max-height: calc(100dvh - 2rem);
+  overflow: visible;
+  color: var(--text-primary);
+}
+
+.site-dialog::backdrop {
+  background-color: rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
 .portrait-frame {
   box-shadow: var(--shadow-lg);
   border: 1px solid var(--border-subtle);

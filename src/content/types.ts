@@ -41,6 +41,7 @@ export interface SiteData {
     supabasePublishableKey: string;
     supabaseTable: string;
     supabaseVisitsTable?: string;
+    supabaseTestimonialsTable?: string;
     responseNote: string;
   };
   seo: {

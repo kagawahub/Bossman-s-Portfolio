@@ -1,24 +1,67 @@
 ---
 import Icon from '@components/Icon.astro';
 import SectionHeading from '@components/SectionHeading.astro';
+import siteRaw from '@content/site.json';
 import testimonialsRaw from '@content/testimonials.json';
-import type { TestimonialItem } from '@content/types';
+import type { SiteData, TestimonialItem } from '@content/types';
 
-const testimonials = testimonialsRaw as TestimonialItem[];
+const site = siteRaw as SiteData;
+const fallbackTestimonials = testimonialsRaw as TestimonialItem[];
+
+const supabaseUrl = (import.meta.env.PUBLIC_SUPABASE_URL || site.contact.supabaseUrl || '').replace(/\/+$/, '');
+const supabaseKey = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY || site.contact.supabasePublishableKey || '';
+const testimonialsTable = site.contact.supabaseTestimonialsTable || 'testimonials';
+const testimonialsEndpoint = supabaseUrl && supabaseKey ? `${supabaseUrl}/rest/v1/${testimonialsTable}` : '';
 ---
 
-<section id="testimonials" aria-labelledby="testimonials-heading" class="section-pad border-b border-line">
+<section
+  id="testimonials"
+  aria-labelledby="testimonials-heading"
+  class="section-pad border-b border-line"
+  data-testimonials-endpoint={testimonialsEndpoint}
+  data-testimonials-key={supabaseKey}
+>
   <div class="container-site">
-    <SectionHeading
-      id="testimonials-heading"
-      eyebrow="Testimonials"
-      title="What people say about working with me."
-      description="Colleague and client endorsements, ready to update in src/content/testimonials.json once you receive approved quotes."
-    />
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <SectionHeading
+        id="testimonials-heading"
+        eyebrow="Testimonials"
+        title="What people say about working with me."
+        description="Feedback from colleagues, supervisors, and clients I have collaborated with."
+      />
 
-    <div class="reveal grid gap-6 md:grid-cols-2">
-      {testimonials.map((item) => (
-        <figure class="card-surface flex flex-col justify-between rounded-2xl p-6 sm:p-7">
+      <!-- Carousel Prev / Next Controls -->
+      <div class="mb-10 flex items-center gap-2 md:mb-12" aria-label="Testimonials carousel controls">
+        <button
+          type="button"
+          id="testimonial-prev"
+          aria-label="Previous testimonials"
+          class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line-strong bg-surface text-ink transition-colors hover:border-accent hover:bg-subtle disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+        >
+          <Icon name="chevron-left" class="h-5 w-5" />
+        </button>
+        <button
+          type="button"
+          id="testimonial-next"
+          aria-label="Next testimonials"
+          class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line-strong bg-surface text-ink transition-colors hover:border-accent hover:bg-subtle disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+        >
+          <Icon name="chevron-right" class="h-5 w-5" />
+        </button>
+      </div>
+    </div>
+
+    <!-- Carousel Track -->
+    <div
+      id="testimonial-carousel-track"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Client and colleague testimonials"
+      tabindex="0"
+      class="reveal no-scrollbar flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-2 focus-visible:outline-none"
+    >
+      {fallbackTestimonials.map((item) => (
+        <figure class="card-surface flex w-full shrink-0 snap-start flex-col justify-between rounded-2xl p-6 sm:p-7 md:w-[calc(50%-0.75rem)]">
           <div>
             <div class="mb-4 flex items-center justify-between gap-2">
               <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-accent-soft text-accent">
@@ -39,11 +82,562 @@ const testimonials = testimonialsRaw as TestimonialItem[];
           <figcaption class="mt-6 border-t border-line pt-4">
             <p class="font-display text-sm font-bold text-ink">{item.name}</p>
             <p class="mt-0.5 text-xs text-ink-secondary">
-              {item.role} · {item.organization}
+              {item.role}{item.organization ? ` · ${item.organization}` : ''}
             </p>
           </figcaption>
         </figure>
       ))}
     </div>
+
+    <!-- Pagination Dots + Write a Testimonial CTA -->
+    <div class="mt-6 flex flex-col items-center justify-between gap-5 sm:flex-row">
+      <div id="testimonial-dots" class="flex items-center gap-2" aria-label="Slide indicators"></div>
+
+      <div class="flex flex-col items-center gap-2 text-center sm:flex-row sm:text-left">
+        <p class="text-xs text-ink-secondary">Worked with me before?</p>
+        <button
+          type="button"
+          id="open-testimonial-modal"
+          class="btn-secondary px-4 py-2 text-sm cursor-pointer"
+        >
+          <Icon name="edit" class="h-4 w-4 text-accent" />
+          <span>Write a testimonial</span>
+        </button>
+      </div>
+    </div>
   </div>
+
+  <!-- Accessible Write a Testimonial Modal -->
+  <dialog
+    id="testimonial-modal"
+    aria-labelledby="testimonial-modal-title"
+    class="site-dialog"
+  >
+    <div class="card-surface max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl p-6 shadow-2xl sm:p-7">
+      <div class="flex items-start justify-between gap-4 border-b border-line pb-4">
+        <div>
+          <p class="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-accent">
+            Share Feedback
+          </p>
+          <h3 id="testimonial-modal-title" class="mt-1 text-xl font-extrabold text-ink">
+            Write a testimonial
+          </h3>
+          <p class="mt-1 text-xs leading-relaxed text-ink-secondary">
+            Thank you for taking a moment to share your experience. Submissions are reviewed briefly before appearing on the site.
+          </p>
+        </div>
+        <button
+          type="button"
+          id="close-testimonial-modal"
+          aria-label="Close modal"
+          class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-page text-ink-secondary transition-colors hover:border-accent hover:text-ink cursor-pointer"
+        >
+          <Icon name="close" class="h-4.5 w-4.5" />
+        </button>
+      </div>
+
+      <form id="testimonial-submit-form" class="mt-5 space-y-4" novalidate>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="t-name" class="mb-1.5 block text-xs font-semibold text-ink">
+              Your name <span class="text-accent">*</span>
+            </label>
+            <input
+              id="t-name"
+              name="name"
+              type="text"
+              required
+              minlength="2"
+              maxlength="100"
+              autocomplete="name"
+              placeholder="Kwame Boateng"
+              class="w-full rounded-xl border border-line-strong bg-page px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent"
+            />
+          </div>
+
+          <div>
+            <label for="t-role" class="mb-1.5 block text-xs font-semibold text-ink">
+              Role or title <span class="text-accent">*</span>
+            </label>
+            <input
+              id="t-role"
+              name="role"
+              type="text"
+              required
+              minlength="2"
+              maxlength="100"
+              placeholder="Systems Manager"
+              class="w-full rounded-xl border border-line-strong bg-page px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent"
+            />
+          </div>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="t-org" class="mb-1.5 block text-xs font-semibold text-ink">
+              Organization (optional)
+            </label>
+            <input
+              id="t-org"
+              name="organization"
+              type="text"
+              maxlength="120"
+              placeholder="Company or institution"
+              class="w-full rounded-xl border border-line-strong bg-page px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent"
+            />
+          </div>
+
+          <div>
+            <label for="t-rel" class="mb-1.5 block text-xs font-semibold text-ink">
+              How did we work together?
+            </label>
+            <select
+              id="t-rel"
+              name="relationship"
+              class="w-full rounded-xl border border-line-strong bg-page px-3.5 py-2.5 text-sm text-ink focus:border-accent"
+            >
+              <option value="Colleague">Colleague / Teammate</option>
+              <option value="Supervisor">Supervisor / Manager</option>
+              <option value="Client">Client</option>
+              <option value="Project Partner">Project Partner</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Interactive 1-5 Star Rating -->
+        <div>
+          <span class="mb-1.5 block text-xs font-semibold text-ink">Rating</span>
+          <input type="hidden" id="t-rating" name="rating" value="5" />
+          <div id="t-rating-group" class="flex items-center gap-1" role="radiogroup" aria-label="Star rating">
+            {[1, 2, 3, 4, 5].map((star) => (
+              <button
+                type="button"
+                role="radio"
+                aria-checked={star === 5 ? 'true' : 'false'}
+                aria-label={`${star} out of 5 stars`}
+                data-rating-value={String(star)}
+                class="rounded-lg p-1.5 text-amber-400 transition-transform hover:scale-110 cursor-pointer"
+              >
+                <svg
+                  class="h-6 w-6 fill-current"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  aria-hidden="true"
+                >
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                </svg>
+              </button>
+            ))}
+            <span id="t-rating-label" class="ml-2 font-mono text-xs text-ink-muted">5 / 5</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="mb-1.5 flex items-center justify-between gap-2">
+            <label for="t-quote" class="block text-xs font-semibold text-ink">
+              Your testimonial <span class="text-accent">*</span>
+            </label>
+            <span id="t-quote-count" class="font-mono text-[11px] text-ink-muted">0 / 1000</span>
+          </div>
+          <textarea
+            id="t-quote"
+            name="quote"
+            rows="4"
+            required
+            minlength="15"
+            maxlength="1000"
+            placeholder="Share a short note about our work together, what stood out, or the outcome we achieved..."
+            class="w-full resize-y rounded-xl border border-line-strong bg-page px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent"
+          ></textarea>
+        </div>
+
+        <!-- Honeypot spam trap -->
+        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+
+        <p id="t-form-status" role="status" aria-live="polite" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-medium"></p>
+
+        <div class="flex flex-wrap items-center justify-end gap-2.5 border-t border-line pt-4">
+          <button
+            type="button"
+            id="cancel-testimonial-modal"
+            class="btn-secondary px-4 py-2 text-sm cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            id="t-submit-btn"
+            class="btn-primary px-5 py-2 text-sm cursor-pointer disabled:opacity-60"
+          >
+            <Icon name="send" class="h-4 w-4" />
+            <span id="t-submit-label">Submit testimonial</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </dialog>
 </section>
+
+<script is:inline>
+  (() => {
+    const section = document.getElementById('testimonials');
+    const track = document.getElementById('testimonial-carousel-track');
+    const prevBtn = document.getElementById('testimonial-prev');
+    const nextBtn = document.getElementById('testimonial-next');
+    const dotsContainer = document.getElementById('testimonial-dots');
+
+    const modal = document.getElementById('testimonial-modal');
+    const openBtn = document.getElementById('open-testimonial-modal');
+    const closeBtn = document.getElementById('close-testimonial-modal');
+    const cancelBtn = document.getElementById('cancel-testimonial-modal');
+    const form = document.getElementById('testimonial-submit-form');
+    const formStatus = document.getElementById('t-form-status');
+    const submitBtn = document.getElementById('t-submit-btn');
+    const submitLabel = document.getElementById('t-submit-label');
+    const quoteInput = document.getElementById('t-quote');
+    const quoteCount = document.getElementById('t-quote-count');
+    const ratingInput = document.getElementById('t-rating');
+    const ratingLabel = document.getElementById('t-rating-label');
+    const ratingButtons = document.querySelectorAll('[data-rating-value]');
+
+    if (!section || !track || !prevBtn || !nextBtn || !dotsContainer) return;
+
+    const endpoint = section.dataset.testimonialsEndpoint || '';
+    const apiKey = section.dataset.testimonialsKey || '';
+    const svgNS = 'http://www.w3.org/2000/svg';
+
+    function getStepWidth() {
+      const firstCard = track.firstElementChild;
+      if (!firstCard) return track.clientWidth;
+      const style = window.getComputedStyle(track);
+      const gap = parseFloat(style.columnGap || style.gap || '24') || 24;
+      return firstCard.getBoundingClientRect().width + gap;
+    }
+
+    function getPageCount() {
+      const cards = track.children.length;
+      if (cards <= 1) return 1;
+      const visible = window.innerWidth >= 768 ? 2 : 1;
+      return Math.max(1, cards - visible + 1);
+    }
+
+    function getCurrentIndex() {
+      const step = getStepWidth();
+      if (step <= 0) return 0;
+      return Math.min(getPageCount() - 1, Math.max(0, Math.round(track.scrollLeft / step)));
+    }
+
+    function scrollToIndex(idx) {
+      const clamped = Math.min(getPageCount() - 1, Math.max(0, idx));
+      track.scrollTo({ left: clamped * getStepWidth(), behavior: 'smooth' });
+    }
+
+    function updateCarouselControls() {
+      const pages = getPageCount();
+      const current = getCurrentIndex();
+      prevBtn.disabled = current <= 0;
+      nextBtn.disabled = current >= pages - 1;
+
+      dotsContainer.querySelectorAll('button').forEach((dot, i) => {
+        const active = i === current;
+        dot.setAttribute('aria-current', active ? 'true' : 'false');
+        dot.classList.toggle('w-6', active);
+        dot.classList.toggle('bg-accent', active);
+        dot.classList.toggle('w-2', !active);
+        dot.classList.toggle('bg-line-strong', !active);
+      });
+    }
+
+    function buildDots() {
+      const pages = getPageCount();
+      dotsContainer.textContent = '';
+      for (let i = 0; i < pages; i += 1) {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'h-2 rounded-full transition-all cursor-pointer';
+        dot.setAttribute('aria-label', `Go to slide ${i + 1}`);
+        dot.addEventListener('click', () => scrollToIndex(i));
+        dotsContainer.appendChild(dot);
+      }
+      updateCarouselControls();
+    }
+
+    prevBtn.addEventListener('click', () => scrollToIndex(getCurrentIndex() - 1));
+    nextBtn.addEventListener('click', () => scrollToIndex(getCurrentIndex() + 1));
+
+    let scrollTimer;
+    track.addEventListener('scroll', () => {
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(updateCarouselControls, 60);
+    });
+
+    track.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        scrollToIndex(getCurrentIndex() + 1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        scrollToIndex(getCurrentIndex() - 1);
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      buildDots();
+    });
+
+    buildDots();
+
+    function createStarRow(rating) {
+      const wrap = document.createElement('div');
+      wrap.className = 'flex items-center gap-0.5 text-amber-400';
+      wrap.setAttribute('aria-label', `${rating} out of 5 stars`);
+      for (let i = 1; i <= 5; i += 1) {
+        const svg = document.createElementNS(svgNS, 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('class', i <= rating ? 'h-4 w-4 fill-current' : 'h-4 w-4 fill-none text-line-strong');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '1.8');
+        svg.setAttribute('aria-hidden', 'true');
+        const poly = document.createElementNS(svgNS, 'polygon');
+        poly.setAttribute('points', '12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2');
+        svg.appendChild(poly);
+        wrap.appendChild(svg);
+      }
+      return wrap;
+    }
+
+    function createQuoteIcon() {
+      const wrap = document.createElement('span');
+      wrap.className = 'inline-flex h-9 w-9 items-center justify-center rounded-lg bg-accent-soft text-accent';
+      const svg = document.createElementNS(svgNS, 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('stroke', 'currentColor');
+      svg.setAttribute('stroke-width', '1.9');
+      svg.setAttribute('stroke-linecap', 'round');
+      svg.setAttribute('stroke-linejoin', 'round');
+      svg.setAttribute('class', 'h-4.5 w-4.5');
+      svg.setAttribute('aria-hidden', 'true');
+      const p1 = document.createElementNS(svgNS, 'path');
+      p1.setAttribute('d', 'M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z');
+      const p2 = document.createElementNS(svgNS, 'path');
+      p2.setAttribute('d', 'M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z');
+      svg.append(p1, p2);
+      wrap.appendChild(svg);
+      return wrap;
+    }
+
+    function renderApprovedTestimonials(items) {
+      if (!Array.isArray(items) || items.length === 0) return;
+      track.textContent = '';
+
+      items.forEach((item) => {
+        const fig = document.createElement('figure');
+        fig.className = 'card-surface flex w-full shrink-0 snap-start flex-col justify-between rounded-2xl p-6 sm:p-7 md:w-[calc(50%-0.75rem)]';
+
+        const top = document.createElement('div');
+        const header = document.createElement('div');
+        header.className = 'mb-4 flex items-center justify-between gap-2';
+        header.appendChild(createQuoteIcon());
+
+        const rightMeta = document.createElement('div');
+        rightMeta.className = 'flex items-center gap-2';
+        if (item.featured) {
+          const badge = document.createElement('span');
+          badge.className = 'rounded-full bg-accent-soft px-2.5 py-0.5 font-mono text-[10px] font-semibold text-accent';
+          badge.textContent = 'Featured';
+          rightMeta.appendChild(badge);
+        }
+        const safeRating = Math.min(5, Math.max(1, Number(item.rating) || 5));
+        rightMeta.appendChild(createStarRow(safeRating));
+        header.appendChild(rightMeta);
+
+        const bq = document.createElement('blockquote');
+        bq.className = 'text-base leading-relaxed text-ink';
+        bq.textContent = `“${String(item.quote || '').trim()}”`;
+
+        top.append(header, bq);
+
+        const cap = document.createElement('figcaption');
+        cap.className = 'mt-6 border-t border-line pt-4';
+
+        const nameEl = document.createElement('p');
+        nameEl.className = 'font-display text-sm font-bold text-ink';
+        nameEl.textContent = String(item.name || '').trim();
+
+        const roleParts = [String(item.role || '').trim()];
+        if (item.organization && String(item.organization).trim()) {
+          roleParts.push(String(item.organization).trim());
+        }
+        const roleEl = document.createElement('p');
+        roleEl.className = 'mt-0.5 text-xs text-ink-secondary';
+        roleEl.textContent = roleParts.filter(Boolean).join(' · ');
+
+        cap.append(nameEl, roleEl);
+        fig.append(top, cap);
+        track.appendChild(fig);
+      });
+
+      track.scrollLeft = 0;
+      buildDots();
+    }
+
+    // Load live approved testimonials from Supabase (keeps placeholders if none yet)
+    if (endpoint && apiKey) {
+      const query = `${endpoint}?select=id,name,role,organization,relationship,rating,quote,featured&status=eq.approved&order=featured.desc,display_order.asc,created_at.desc`;
+      fetch(query, { headers: { apikey: apiKey } })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((rows) => {
+          if (Array.isArray(rows) && rows.length > 0) {
+            renderApprovedTestimonials(rows);
+          }
+        })
+        .catch(() => {});
+    }
+
+    // Modal & star rating controls
+    function setRating(val) {
+      const num = Math.min(5, Math.max(1, Number(val) || 5));
+      if (ratingInput) ratingInput.value = String(num);
+      if (ratingLabel) ratingLabel.textContent = `${num} / 5`;
+      ratingButtons.forEach((btn) => {
+        const starVal = Number(btn.dataset.ratingValue || '0');
+        const filled = starVal <= num;
+        btn.setAttribute('aria-checked', String(starVal === num));
+        btn.classList.toggle('text-amber-400', filled);
+        btn.classList.toggle('text-line-strong', !filled);
+      });
+    }
+
+    ratingButtons.forEach((btn) => {
+      btn.addEventListener('click', () => setRating(btn.dataset.ratingValue));
+    });
+
+    quoteInput?.addEventListener('input', () => {
+      if (quoteCount) quoteCount.textContent = `${quoteInput.value.length} / 1000`;
+    });
+
+    function showFormStatus(text, tone = 'neutral') {
+      if (!formStatus) return;
+      if (!text) {
+        formStatus.classList.add('hidden');
+        return;
+      }
+      formStatus.textContent = text;
+      formStatus.classList.remove(
+        'hidden',
+        'availability-pill',
+        'border',
+        'border-line',
+        'bg-page',
+        'text-ink',
+        'border-red-500/40',
+        'bg-red-500/10',
+        'text-red-600'
+      );
+      if (tone === 'success') {
+        formStatus.classList.add('availability-pill');
+      } else if (tone === 'error') {
+        formStatus.classList.add('border', 'border-red-500/40', 'bg-red-500/10', 'text-red-600');
+      } else {
+        formStatus.classList.add('border', 'border-line', 'bg-page', 'text-ink');
+      }
+    }
+
+    function openModal() {
+      if (!modal) return;
+      showFormStatus('');
+      modal.showModal();
+    }
+
+    function closeModal() {
+      if (!modal) return;
+      modal.close();
+    }
+
+    openBtn?.addEventListener('click', openModal);
+    closeBtn?.addEventListener('click', closeModal);
+    cancelBtn?.addEventListener('click', closeModal);
+
+    // Close modal when clicking the dimmed backdrop
+    modal?.addEventListener('click', (event) => {
+      if (event.target === modal) closeModal();
+    });
+
+    form?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      showFormStatus('');
+
+      const data = new FormData(form);
+      if (String(data.get('_gotcha') || '').trim()) {
+        form.reset();
+        setRating(5);
+        showFormStatus('Thank you! Your testimonial has been submitted for review.', 'success');
+        return;
+      }
+
+      const name = String(data.get('name') || '').trim();
+      const role = String(data.get('role') || '').trim();
+      const organization = String(data.get('organization') || '').trim();
+      const relationship = String(data.get('relationship') || 'Colleague').trim();
+      const rating = Math.min(5, Math.max(1, Number(data.get('rating') || '5')));
+      const quote = String(data.get('quote') || '').trim();
+
+      if (name.length < 2 || role.length < 2) {
+        showFormStatus('Please enter your name and role or title.', 'error');
+        return;
+      }
+
+      if (quote.length < 15) {
+        showFormStatus('Please write at least a short sentence (15 characters minimum).', 'error');
+        return;
+      }
+
+      if (!endpoint || !apiKey) {
+        showFormStatus('Submissions are not configured right now. Please try again later.', 'error');
+        return;
+      }
+
+      submitBtn?.setAttribute('disabled', 'true');
+      if (submitLabel) submitLabel.textContent = 'Submitting...';
+
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            apikey: apiKey,
+            'Content-Type': 'application/json',
+            Prefer: 'return=minimal',
+          },
+          body: JSON.stringify({
+            name,
+            role,
+            organization,
+            relationship,
+            rating,
+            quote,
+            status: 'pending',
+            featured: false,
+            display_order: 0,
+          }),
+        });
+
+        if (res.ok) {
+          form.reset();
+          setRating(5);
+          if (quoteCount) quoteCount.textContent = '0 / 1000';
+          showFormStatus('Thank you! Your testimonial has been submitted and will appear once approved.', 'success');
+        } else {
+          showFormStatus('Could not submit right now. Please try again in a moment.', 'error');
+        }
+      } catch {
+        showFormStatus('Network error while submitting. Please check your connection and try again.', 'error');
+      } finally {
+        submitBtn?.removeAttribute('disabled');
+        if (submitLabel) submitLabel.textContent = 'Submit testimonial';
+      }
+    });
+  })();
+</script>

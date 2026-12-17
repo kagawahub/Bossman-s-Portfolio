@@ -1,4 +1,5 @@
 import { createClient, type Session } from '@supabase/supabase-js';
+import { createTestimonialsController } from './admin-testimonials';
 
 type MessageStatus = 'new' | 'read' | 'replied' | 'archived';
 type DeviceType = 'mobile' | 'tablet' | 'desktop';
@@ -95,6 +96,7 @@ export function initAdminWorkspace(): void {
   const supabaseKey = root.dataset.supabaseKey || '';
   const tableName = root.dataset.supabaseTable || 'contact_messages';
   const visitsTableName = root.dataset.supabaseVisitsTable || 'site_visits';
+  const testimonialsTableName = root.dataset.supabaseTestimonialsTable || 'testimonials';
 
   const authLoading = document.getElementById('admin-auth-loading');
   const loginView = document.getElementById('admin-login-view');
@@ -220,6 +222,8 @@ export function initAdminWorkspace(): void {
       detectSessionInUrl: true,
     },
   });
+
+  const testimonialsCtrl = createTestimonialsController(supabase, testimonialsTableName);
 
   let messages: ContactMessage[] = [];
   let visits: SiteVisit[] = [];
@@ -1169,7 +1173,7 @@ export function initAdminWorkspace(): void {
     const { data: sessionData } = await supabase.auth.getSession();
     setAuthUI(sessionData.session);
     if (data.user) {
-      await Promise.all([loadMessages(), loadVisits()]);
+      await Promise.all([loadMessages(), loadVisits(), testimonialsCtrl.load()]);
       showBannerEl(inboxBanner, 'Password saved! You can now sign in anytime with your email and password.');
     }
   });
@@ -1211,6 +1215,7 @@ export function initAdminWorkspace(): void {
     needsPasswordSetup = false;
     messages = [];
     visits = [];
+    testimonialsCtrl.clear();
     selectedId = null;
     setAuthUI(null);
   });
@@ -1324,7 +1329,7 @@ export function initAdminWorkspace(): void {
     }
     setAuthUI(session);
     if (session?.user && !needsPasswordSetup) {
-      void Promise.all([loadMessages(), loadVisits()]);
+      void Promise.all([loadMessages(), loadVisits(), testimonialsCtrl.load()]);
     }
   });
 
@@ -1344,7 +1349,7 @@ export function initAdminWorkspace(): void {
     const { data } = await supabase.auth.getSession();
     setAuthUI(data.session);
     if (data.session?.user && !needsPasswordSetup) {
-      void Promise.all([loadMessages(), loadVisits()]);
+      void Promise.all([loadMessages(), loadVisits(), testimonialsCtrl.load()]);
     }
   }
 

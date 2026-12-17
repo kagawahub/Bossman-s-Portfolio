@@ -12,5 +12,12 @@
     "role": "[PLACEHOLDER: Role / Title]",
     "organization": "[PLACEHOLDER: Organization]",
     "isPlaceholder": true
+  },
+  {
+    "quote": "[PLACEHOLDER: Add a third short quote from a teammate, lecturer, or collaborator. Once you approve real submissions in the Admin page, they automatically replace these placeholders.]",
+    "name": "[PLACEHOLDER: Collaborator Name]",
+    "role": "[PLACEHOLDER: Role / Title]",
+    "organization": "[PLACEHOLDER: Organization]",
+    "isPlaceholder": true
   }
 ]

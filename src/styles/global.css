@@ -369,6 +369,225 @@
   max-width: min(42rem, calc(100vw - 2rem));
 }
 
+/* Editorial "How I approach my work" asymmetric showcase */
+.approach-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(59, 130, 246, 0.14), transparent 42%),
+    radial-gradient(circle at 88% 92%, rgba(14, 165, 233, 0.12), transparent 44%),
+    radial-gradient(var(--border-subtle) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 22px 22px;
+  box-shadow: var(--shadow-md);
+}
+
+[data-theme="dark"] .approach-stage {
+  background-color: #0d1526;
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(59, 130, 246, 0.2), transparent 44%),
+    radial-gradient(circle at 88% 92%, rgba(20, 184, 166, 0.14), transparent 46%),
+    radial-gradient(rgba(148, 163, 184, 0.11) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+}
+
+.approach-card {
+  --card-glow: rgba(37, 99, 235, 0.18);
+  --card-line: #2563eb;
+  --card-tint: rgba(37, 99, 235, 0.1);
+  --card-ink: #1d4ed8;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  border-radius: 1.125rem;
+  border: 1px solid var(--border-subtle);
+  background: linear-gradient(155deg, var(--bg-surface) 0%, var(--bg-page) 100%);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sm);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 260ms ease,
+    box-shadow 260ms ease;
+}
+
+@media (min-width: 640px) {
+  .approach-card {
+    padding: 1.75rem;
+  }
+}
+
+[data-theme="dark"] .approach-card {
+  background: linear-gradient(155deg, rgba(17, 24, 39, 0.92) 0%, rgba(11, 17, 32, 0.92) 100%);
+  border-color: rgba(148, 163, 184, 0.14);
+}
+
+/* Luminous top hairline that glides in on hover */
+.approach-card::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--card-line), transparent 82%);
+  opacity: 0.65;
+  transition: opacity 260ms ease, height 260ms ease;
+}
+
+/* Soft ambient corner spotlight */
+.approach-card::after {
+  content: "";
+  position: absolute;
+  top: -3.5rem;
+  right: -3.5rem;
+  width: 11rem;
+  height: 11rem;
+  border-radius: 9999px;
+  background: radial-gradient(circle, var(--card-glow) 0%, transparent 70%);
+  opacity: 0.55;
+  pointer-events: none;
+  transition: opacity 300ms ease, transform 300ms ease;
+}
+
+.approach-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--card-line);
+  box-shadow: 0 18px 36px -14px var(--card-glow), var(--shadow-md);
+}
+
+.approach-card:hover::before {
+  opacity: 1;
+  height: 3px;
+}
+
+.approach-card:hover::after {
+  opacity: 1;
+  transform: scale(1.18);
+}
+
+/* Refined tonal palette for the 4 principles */
+.approach-card--1 {
+  --card-glow: rgba(59, 130, 246, 0.28);
+  --card-line: #3b82f6;
+  --card-tint: rgba(59, 130, 246, 0.12);
+  --card-ink: #1d4ed8;
+}
+
+.approach-card--2 {
+  --card-glow: rgba(14, 165, 233, 0.28);
+  --card-line: #0ea5e9;
+  --card-tint: rgba(14, 165, 233, 0.12);
+  --card-ink: #0369a1;
+}
+
+.approach-card--3 {
+  --card-glow: rgba(99, 102, 241, 0.28);
+  --card-line: #6366f1;
+  --card-tint: rgba(99, 102, 241, 0.12);
+  --card-ink: #4338ca;
+}
+
+.approach-card--4 {
+  --card-glow: rgba(20, 184, 166, 0.28);
+  --card-line: #14b8a6;
+  --card-tint: rgba(20, 184, 166, 0.12);
+  --card-ink: #0f766e;
+}
+
+[data-theme="dark"] .approach-card--1 {
+  --card-ink: #93c5fd;
+  --card-tint: rgba(59, 130, 246, 0.16);
+}
+
+[data-theme="dark"] .approach-card--2 {
+  --card-ink: #7dd3fc;
+  --card-tint: rgba(14, 165, 233, 0.16);
+}
+
+[data-theme="dark"] .approach-card--3 {
+  --card-ink: #a5b4fc;
+  --card-tint: rgba(99, 102, 241, 0.16);
+}
+
+[data-theme="dark"] .approach-card--4 {
+  --card-ink: #5eead4;
+  --card-tint: rgba(20, 184, 166, 0.16);
+}
+
+.approach-icon-ring {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.9rem;
+  background-color: var(--card-tint);
+  color: var(--card-ink);
+  border: 1px solid color-mix(in srgb, var(--card-line) 28%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--card-line) 8%, transparent);
+  transition: transform 260ms ease, box-shadow 260ms ease;
+}
+
+.approach-card:hover .approach-icon-ring {
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--card-line) 16%, transparent);
+}
+
+.approach-numeral {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  color: var(--card-ink);
+  opacity: 0.2;
+  transition: opacity 260ms ease, transform 260ms ease;
+  user-select: none;
+}
+
+.approach-card:hover .approach-numeral {
+  opacity: 0.42;
+  transform: translateX(-2px);
+}
+
+.approach-pillar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  background-color: var(--card-tint);
+  color: var(--card-ink);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.approach-pillar-dot {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 9999px;
+  background-color: var(--card-line);
+}
+
+.approach-rule {
+  height: 2px;
+  flex: 1;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--card-line) 45%, transparent), transparent);
+  transform-origin: left center;
+  transform: scaleX(0.45);
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.approach-card:hover .approach-rule {
+  transform: scaleX(1);
+}
+
 .portrait-frame {
   box-shadow: var(--shadow-lg);
   border: 1px solid var(--border-subtle);
@@ -406,6 +625,13 @@
   .card-interactive:hover,
   .fact-spotlight,
   .fact-spotlight:hover,
+  .approach-card,
+  .approach-card:hover,
+  .approach-card::before,
+  .approach-card::after,
+  .approach-icon-ring,
+  .approach-numeral,
+  .approach-rule,
   .btn-primary,
   .btn-primary:hover,
   .btn-secondary,

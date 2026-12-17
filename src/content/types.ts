@@ -9,6 +9,7 @@ export interface SiteValue {
   title: string;
   description: string;
   icon: IconName;
+  pillar?: string;
 }
 
 export interface FunFact {

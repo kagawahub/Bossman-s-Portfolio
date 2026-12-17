@@ -16,22 +16,26 @@
     {
       "title": "Calm under pressure",
       "description": "When systems go down or a deadline is tight, I diagnose methodically, communicate clearly, and restore normal operations quickly.",
-      "icon": "shield"
+      "icon": "shield",
+      "pillar": "Reliability"
     },
     {
       "title": "Clear, simple communication",
       "description": "Good tech support and good web design share the same rule: skip the jargon so everyday users feel confident and heard.",
-      "icon": "users"
+      "icon": "users",
+      "pillar": "Clarity"
     },
     {
       "title": "Data & documentation first",
       "description": "Whether tracking IT incidents or building KPI dashboards, clear records prevent repeat problems and improve decisions.",
-      "icon": "bar-chart"
+      "icon": "bar-chart",
+      "pillar": "Precision"
     },
     {
       "title": "Clean, responsive craft",
       "description": "Every interface I wireframe or build is tested for clarity, accessibility, and responsiveness on real mobile and desktop screens.",
-      "icon": "code"
+      "icon": "code",
+      "pillar": "Craft"
     }
   ],
   "funFacts": [

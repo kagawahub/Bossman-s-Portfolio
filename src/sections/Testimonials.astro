@@ -22,71 +22,70 @@ const testimonialsEndpoint = supabaseUrl && supabaseKey ? `${supabaseUrl}/rest/v
   data-testimonials-key={supabaseKey}
 >
   <div class="container-site">
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <SectionHeading
-        id="testimonials-heading"
-        eyebrow="Testimonials"
-        title="What people say about working with me."
-        description="Feedback from colleagues, supervisors, and clients I have collaborated with."
-      />
+    <SectionHeading
+      id="testimonials-heading"
+      eyebrow="Testimonials"
+      title="What people say about working with me."
+      description="Feedback from colleagues, supervisors, and clients I have collaborated with."
+    />
 
-      <!-- Carousel Prev / Next Controls -->
-      <div class="mb-10 flex items-center gap-2 md:mb-12" aria-label="Testimonials carousel controls">
-        <button
-          type="button"
-          id="testimonial-prev"
-          aria-label="Previous testimonials"
-          class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line-strong bg-surface text-ink transition-colors hover:border-accent hover:bg-subtle disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
-        >
-          <Icon name="chevron-left" class="h-5 w-5" />
-        </button>
-        <button
-          type="button"
-          id="testimonial-next"
-          aria-label="Next testimonials"
-          class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line-strong bg-surface text-ink transition-colors hover:border-accent hover:bg-subtle disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
-        >
-          <Icon name="chevron-right" class="h-5 w-5" />
-        </button>
-      </div>
-    </div>
+    <!-- Carousel Wrapper with Side Prev / Next Controls -->
+    <div class="reveal relative flex items-center gap-2.5 sm:gap-4 min-[1380px]:-mx-15">
+      <button
+        type="button"
+        id="testimonial-prev"
+        aria-label="Previous testimonials"
+        class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line-strong bg-surface text-ink shadow-sm transition-colors hover:border-accent hover:bg-accent-soft hover:text-accent disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed sm:h-11 sm:w-11"
+      >
+        <Icon name="chevron-left" class="h-5 w-5" />
+      </button>
 
-    <!-- Carousel Track -->
-    <div
-      id="testimonial-carousel-track"
-      role="region"
-      aria-roledescription="carousel"
-      aria-label="Client and colleague testimonials"
-      tabindex="0"
-      class="reveal no-scrollbar flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-2 focus-visible:outline-none"
-    >
-      {fallbackTestimonials.map((item) => (
-        <figure class="card-surface flex w-full shrink-0 snap-start flex-col justify-between rounded-2xl p-6 sm:p-7 md:w-[calc(50%-0.75rem)]">
-          <div>
-            <div class="mb-4 flex items-center justify-between gap-2">
-              <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-accent-soft text-accent">
-                <Icon name="quote" class="h-4.5 w-4.5" />
-              </span>
-              {item.isPlaceholder && (
-                <span class="placeholder-badge rounded-full px-2.5 py-0.5 font-mono text-[11px] font-medium">
-                  [PLACEHOLDER QUOTE]
+      <!-- Carousel Track -->
+      <div
+        id="testimonial-carousel-track"
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Client and colleague testimonials"
+        tabindex="0"
+        class="no-scrollbar flex min-w-0 flex-1 snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-2 focus-visible:outline-none"
+      >
+        {fallbackTestimonials.map((item) => (
+          <figure class="card-surface flex w-full shrink-0 snap-start flex-col justify-between rounded-2xl p-6 sm:p-7 md:w-[calc(50%-0.75rem)]">
+            <div>
+              <div class="mb-4 flex items-center justify-between gap-2">
+                <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-accent-soft text-accent">
+                  <Icon name="quote" class="h-4.5 w-4.5" />
                 </span>
-              )}
+                {item.isPlaceholder && (
+                  <span class="placeholder-badge rounded-full px-2.5 py-0.5 font-mono text-[11px] font-medium">
+                    [PLACEHOLDER QUOTE]
+                  </span>
+                )}
+              </div>
+
+              <blockquote class="text-base leading-relaxed text-ink">
+                “{item.quote}”
+              </blockquote>
             </div>
 
-            <blockquote class="text-base leading-relaxed text-ink">
-              “{item.quote}”
-            </blockquote>
-          </div>
+            <figcaption class="mt-6 border-t border-line pt-4">
+              <p class="font-display text-sm font-bold text-ink">{item.name}</p>
+              <p class="mt-0.5 text-xs text-ink-secondary">
+                {item.role}{item.organization ? ` · ${item.organization}` : ''}
+              </p>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
 
-          <figcaption class="mt-6 border-t border-line pt-4">
-            <p class="font-display text-sm font-bold text-ink">{item.name}</p>
-            <p class="mt-0.5 text-xs text-ink-secondary">
-              {item.role}{item.organization ? ` · ${item.organization}` : ''}
-            </p>
-          </figcaption>
-        </figure>
-      ))}
+      <button
+        type="button"
+        id="testimonial-next"
+        aria-label="Next testimonials"
+        class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line-strong bg-surface text-ink shadow-sm transition-colors hover:border-accent hover:bg-accent-soft hover:text-accent disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed sm:h-11 sm:w-11"
+      >
+        <Icon name="chevron-right" class="h-5 w-5" />
+      </button>
     </div>
 
     <!-- Pagination Dots + Write a Testimonial CTA -->

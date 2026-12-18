@@ -391,6 +391,10 @@
   max-width: min(42rem, calc(100vw - 2rem));
 }
 
+.site-dialog-lightbox {
+  max-width: min(68rem, calc(100vw - 2rem));
+}
+
 /* Compact interactive Professional Experience cards */
 .experience-card {
   position: relative;

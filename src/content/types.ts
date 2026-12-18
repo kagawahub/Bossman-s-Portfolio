@@ -128,6 +128,8 @@ export interface ProjectItem {
   metrics: ProjectMetric[];
   liveUrl?: string;
   repoUrl?: string;
+  coverImage?: string;
+  coverAlt?: string;
   visualTheme: 'analytics' | 'voting' | 'web';
   hasPlaceholderMedia: boolean;
   placeholderNote: string;

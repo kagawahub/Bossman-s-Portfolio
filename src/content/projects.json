@@ -62,57 +62,89 @@
     "slug": "gctu-online-voting-system",
     "title": "GCTU Online Voting System",
     "category": "Web Application · Oracle APEX & SQL",
-    "year": "2024 to 2026",
-    "organization": "Ghana Communication Technology University",
-    "summary": "A secure web voting application with separate admin and voter access, built with Oracle APEX, SQL, HTML, and CSS to modernize student and institutional electronic elections.",
-    "tags": ["Oracle APEX", "SQL", "HTML", "CSS", "Access Control"],
-    "role": "Student Web Developer",
-    "problem": "Manual paper campus elections require heavy coordination, create long queues, and delay result verification. The university community needed a structured digital workflow that separates administrator controls from verified voter ballots.",
+    "year": "Sep 2025",
+    "organization": "Ghana Communication Technology University (FOCIS)",
+    "summary": "A three tier web voting application with separate admin and voter access, built in Oracle APEX and Oracle Database to modernize student and institutional elections.",
+    "tags": ["Oracle APEX", "SQL & PL/SQL", "Oracle Database", "HTML & CSS", "JavaScript", "RBAC", "Agile"],
+    "role": "Web Developer (BSc Capstone, Team of 3)",
+    "problem": "Manual, paper based campus elections at GCTU require heavy logistical coordination, create long queues, limit access for off campus and distance learners, and slow down manual ballot counting. The university needed a structured digital workflow that keeps voting accessible on desktop and mobile while separating administrator controls from verified student ballots.",
     "process": [
-      "Designed the relational SQL schema covering voters, candidates, election cycles, and secure vote records.",
-      "Implemented user registration, authentication, and separate access controls for election administrators and eligible voters.",
-      "Built the web interface in Oracle APEX styled with custom HTML and CSS for straightforward ballot casting.",
-      "Added an administrative election management console with live results aggregation and clear visual breakdowns."
+      "Followed an Agile iterative workflow structured in two week sprints covering planning, design, development, testing, deployment, and review alongside stakeholder feedback.",
+      "Designed a normalized three tier client server architecture and relational schema in Oracle SQL Workshop covering users, roles, admins, faculties, courses, candidates, elections, votes, announcements, and contact messages, linked with primary and foreign keys.",
+      "Configured custom authentication schemes, session management, and role based authorization with conditional rendering so administrators and voters only see the pages and actions assigned to their role.",
+      "Implemented single vote enforcement using PL/SQL processes and dynamic actions to verify voter status, capture one validated selection per position, show a confirmation prompt before submission, and lock the voter against casting duplicate ballots.",
+      "Built the administrative control panel for creating elections, managing candidates with photos, posting announcements, and displaying automated vote tallies with interactive pie and bar charts, then verified the app through unit, integration, validation, usability, and acceptance testing."
     ],
-    "outcome": "Delivered a complete electronic voting web application demonstrating secure registration, authenticated role separation, streamlined election administration, and transparent results visualization.",
+    "outcome": "Delivered a complete, working BSc Computer Science capstone web application submitted in September 2025 (with teammates Mohammed Dasana Yussif and Emmanuel Sekyere). The system replaces manual ballot handling with authenticated role separation, duplicate vote prevention, automated real time result charts, and an announcement module, while establishing a clear foundation for future upgrades such as biometric authentication, native mobile apps, and blockchain auditing.",
     "metrics": [
       {
         "label": "Architecture",
-        "value": "Oracle APEX + SQL"
+        "value": "Oracle APEX + Oracle DB"
       },
       {
         "label": "Access Model",
         "value": "Admin & Voter RBAC"
       },
       {
-        "label": "Project Scope",
-        "value": "[PLACEHOLDER: e.g., Number of test ballots or modules]",
-        "isPlaceholder": true
+        "label": "Delivery & Method",
+        "value": "Agile · Sep 2025"
       }
     ],
     "liveUrl": "",
     "repoUrl": "https://github.com/kagawahub",
+    "coverImage": "/images/projects/gctu/gctu-hero.webp",
+    "coverAlt": "GCTU Online Voting System portal landing page and sign in card built in Oracle APEX",
     "visualTheme": "voting",
-    "hasPlaceholderMedia": true,
-    "placeholderNote": "Note: The cover above is an illustrative preview shown while screenshots of the GCTU Online Voting System are being prepared for publication.",
+    "hasPlaceholderMedia": false,
+    "placeholderNote": "",
     "gallery": [
       {
-        "title": "Voter Authentication & Ballot Flow",
-        "caption": "[PLACEHOLDER: Add a screenshot of the voter registration/login screen and clean candidate ballot interface.]",
+        "title": "Automated Election Results Dashboard",
+        "caption": "Interactive Oracle APEX View Results page illustrating automated vote tallies per position using pie and bar charts once ballots are submitted.",
         "aspect": "wide",
-        "isPlaceholder": true
+        "isPlaceholder": false,
+        "image": "/images/projects/gctu/gctu-results.webp",
+        "alt": "Oracle APEX View Results page displaying pie chart for SRC President and bar chart for Organizer"
       },
       {
-        "title": "Admin Election Management",
-        "caption": "[PLACEHOLDER: Add a screenshot of the administrator dashboard for configuring positions and candidates.]",
+        "title": "Voter Registration Form",
+        "caption": "Account creation screen capturing faculty, course, email, student or staff ID, username, password, full name, and photo before granting voter access.",
         "aspect": "standard",
-        "isPlaceholder": true
+        "isPlaceholder": false,
+        "image": "/images/projects/gctu/gctu-registration.webp",
+        "alt": "GCTU Online Voting System registration form inside Oracle APEX"
       },
       {
-        "title": "Live Results Visualization",
-        "caption": "[PLACEHOLDER: Add a screenshot of the election tally and visual results summary view.]",
+        "title": "Ballot Submission & Confirmation Prompt",
+        "caption": "Candidates are grouped by position with radio button selection (one choice per post), followed by a confirmation prompt warning voters that submitted votes cannot be changed.",
         "aspect": "standard",
-        "isPlaceholder": true
+        "isPlaceholder": false,
+        "image": "/images/projects/gctu/gctu-confirmation.webp",
+        "alt": "Vote confirmation modal dialog asking the voter to confirm submission before locking the ballot"
+      },
+      {
+        "title": "Admin Control Panel & Election Setup",
+        "caption": "Dedicated administrator modal for creating elections with start and end dates, alongside navigation for roles, candidates, faculties, courses, users, and results.",
+        "aspect": "standard",
+        "isPlaceholder": false,
+        "image": "/images/projects/gctu/gctu-admin.webp",
+        "alt": "Admin panel Add ElectionType modal inside the GCTU E-Voting Oracle APEX application"
+      },
+      {
+        "title": "Oracle Database Schema (Object Browser)",
+        "caption": "Relational database tables inside Oracle APEX Object Browser showing CANDIDATES_ along with ADMINS, ANNOUNCEMENTS, CONTACT_MESSAGES, COURSE, FACULTY, USERS_, USER_ROLE, and VOTES.",
+        "aspect": "standard",
+        "isPlaceholder": false,
+        "image": "/images/projects/gctu/gctu-database.webp",
+        "alt": "Oracle APEX Object Browser listing relational database tables and sample candidate records"
+      },
+      {
+        "title": "Three Tier System Architecture",
+        "caption": "Client server communication across the Presentation Layer (responsive web browser UI), Application Layer (Oracle APEX server, PL/SQL logic, and RBAC), and Data Layer (Oracle Database) over HTTPS.",
+        "aspect": "wide",
+        "isPlaceholder": false,
+        "image": "/images/projects/gctu/gctu-architecture.webp",
+        "alt": "Three tier client server architecture diagram connecting Web Browser, Oracle APEX Server, and Oracle Relational Database"
       }
     ]
   },

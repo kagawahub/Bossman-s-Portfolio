@@ -101,6 +101,8 @@ const site = siteRaw as SiteData;
         <ProjectVisual
           theme={project.visualTheme}
           title={project.title}
+          image={project.coverImage}
+          alt={project.coverAlt ?? project.title}
           hasPlaceholder={project.hasPlaceholderMedia}
           showCover
         />
@@ -202,23 +204,47 @@ const site = siteRaw as SiteData;
         </p>
 
         <div class="mt-6 grid gap-6 md:grid-cols-2">
-          {project.gallery.map((item) => (
+          {project.gallery.map((item, idx) => (
             <figure
               class:list={[
-                'card-surface overflow-hidden rounded-2xl',
+                'group card-surface overflow-hidden rounded-2xl',
                 item.aspect === 'wide' ? 'md:col-span-2' : '',
               ]}
             >
-              <ProjectVisual
-                theme={project.visualTheme}
-                title={item.title}
-                image={item.image}
-                alt={item.alt ?? item.title}
-                hasPlaceholder={item.isPlaceholder}
-                compact={item.aspect !== 'wide'}
-              />
+              {item.image ? (
+                <button
+                  type="button"
+                  data-open-lightbox={`gallery-lightbox-${idx}`}
+                  aria-haspopup="dialog"
+                  aria-label={`Inspect larger image: ${item.title}`}
+                  class="block w-full text-left cursor-zoom-in focus-visible:outline-none"
+                >
+                  <ProjectVisual
+                    theme={project.visualTheme}
+                    title={item.title}
+                    image={item.image}
+                    alt={item.alt ?? item.title}
+                    hasPlaceholder={item.isPlaceholder}
+                    compact={item.aspect !== 'wide'}
+                  />
+                </button>
+              ) : (
+                <ProjectVisual
+                  theme={project.visualTheme}
+                  title={item.title}
+                  image={item.image}
+                  alt={item.alt ?? item.title}
+                  hasPlaceholder={item.isPlaceholder}
+                  compact={item.aspect !== 'wide'}
+                />
+              )}
               <figcaption class="p-5">
-                <p class="font-display text-sm font-bold text-ink">{item.title}</p>
+                <div class="flex items-center justify-between gap-2">
+                  <p class="font-display text-sm font-bold text-ink">{item.title}</p>
+                  {item.image && (
+                    <span class="font-mono text-[11px] text-ink-muted">Click to expand</span>
+                  )}
+                </div>
                 <p
                   class:list={[
                     'mt-1 text-xs leading-relaxed',
@@ -231,6 +257,43 @@ const site = siteRaw as SiteData;
             </figure>
           ))}
         </div>
+
+        {project.gallery.map((item, idx) =>
+          item.image ? (
+            <dialog
+              id={`gallery-lightbox-${idx}`}
+              data-gallery-lightbox
+              aria-labelledby={`gallery-lightbox-title-${idx}`}
+              class="site-dialog site-dialog-lightbox"
+            >
+              <div class="card-surface overflow-hidden rounded-2xl shadow-2xl">
+                <div class="flex items-center justify-between gap-4 border-b border-line px-5 py-3.5">
+                  <h3 id={`gallery-lightbox-title-${idx}`} class="font-display text-sm font-bold text-ink sm:text-base">
+                    {item.title}
+                  </h3>
+                  <button
+                    type="button"
+                    data-close-lightbox
+                    aria-label={`Close ${item.title}`}
+                    class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-page text-ink-secondary transition-colors hover:border-accent hover:text-ink cursor-pointer"
+                  >
+                    <Icon name="close" class="h-4 w-4" />
+                  </button>
+                </div>
+                <div class="bg-[#0b1120]">
+                  <img
+                    src={item.image}
+                    alt={item.alt ?? item.title}
+                    class="max-h-[calc(100dvh-10rem)] w-full object-contain"
+                  />
+                </div>
+                <p class="border-t border-line px-5 py-3 text-xs leading-relaxed text-ink-secondary">
+                  {item.caption}
+                </p>
+              </div>
+            </dialog>
+          ) : null
+        )}
       </section>
 
       <!-- Next Project Navigation -->
@@ -252,3 +315,27 @@ const site = siteRaw as SiteData;
     </div>
   </article>
 </BaseLayout>
+
+<script is:inline>
+  (() => {
+    document.querySelectorAll('[data-open-lightbox]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-open-lightbox');
+        if (!id) return;
+        const dialog = document.getElementById(id);
+        if (dialog && typeof dialog.showModal === 'function') {
+          dialog.showModal();
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-gallery-lightbox]').forEach((dialog) => {
+      dialog.querySelectorAll('[data-close-lightbox]').forEach((closeBtn) => {
+        closeBtn.addEventListener('click', () => dialog.close());
+      });
+      dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+    });
+  })();
+</script>

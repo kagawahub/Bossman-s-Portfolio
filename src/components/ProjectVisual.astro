@@ -45,18 +45,18 @@ const cover = showCover ? coverMap[theme] : null;
 <div
   class:list={[
     'relative overflow-hidden border-b border-line bg-subtle',
-    compact ? 'aspect-[16/10]' : 'aspect-[16/9]',
+    compact && !showCover ? 'aspect-[16/10]' : 'aspect-[16/9]',
   ]}
 >
   {image ? (
     <img
       src={image}
       alt={alt ?? title}
-      loading="lazy"
+      loading={compact ? 'lazy' : 'eager'}
       decoding="async"
-      width="1200"
-      height="750"
-      class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+      width={compact && !showCover ? 1200 : 1600}
+      height={compact && !showCover ? 750 : 900}
+      class="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
     />
   ) : cover ? (
     <Picture

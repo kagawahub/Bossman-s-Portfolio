@@ -28,6 +28,8 @@ const projects = projectsRaw as ProjectItem[];
             <ProjectVisual
               theme={project.visualTheme}
               title={project.title}
+              image={project.coverImage}
+              alt={project.coverAlt ?? project.title}
               hasPlaceholder={project.hasPlaceholderMedia}
               showCover
               compact

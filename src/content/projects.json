@@ -1,64 +1,5 @@
 [
   {
-    "slug": "kpi-review-analysis",
-    "title": "KPI Review Analysis Dashboard",
-    "category": "Data Analytics · Power BI",
-    "year": "2025 to 2026",
-    "organization": "Operational Reporting Initiative",
-    "summary": "Interactive Power BI dashboards built with DAX measures and Power Query to turn raw operational records into clear performance trends for management decisions.",
-    "tags": ["Power BI", "DAX", "Power Query", "Excel", "Data Visualization"],
-    "role": "BI Developer & Data Analyst",
-    "problem": "Operational metrics lived across scattered spreadsheets and manual reports, making it slow for managers to spot performance trends, compare periods, or dig into underperforming indicators.",
-    "process": [
-      "Audited source operational files and standardized inconsistent columns using automated Power Query transformation steps.",
-      "Modeled relationships and wrote reusable DAX measures to calculate KPI targets, variances, and trends across reporting periods.",
-      "Designed a clean Power BI dashboard layout with clear filters so every stakeholder could inspect performance at a glance.",
-      "Validated figures against baseline Excel records so stakeholders could trust every chart during review meetings."
-    ],
-    "outcome": "Replaced manual chart compilation with repeatable, interactive KPI dashboards that make performance trends immediately visible and support faster management decisions.",
-    "metrics": [
-      {
-        "label": "Core Stack",
-        "value": "Power BI + DAX"
-      },
-      {
-        "label": "Reporting Speedup",
-        "value": "[PLACEHOLDER: e.g., Hours saved per review cycle]",
-        "isPlaceholder": true
-      },
-      {
-        "label": "KPIs Tracked",
-        "value": "[PLACEHOLDER: e.g., Number of KPIs or departments]",
-        "isPlaceholder": true
-      }
-    ],
-    "liveUrl": "",
-    "repoUrl": "",
-    "visualTheme": "analytics",
-    "hasPlaceholderMedia": true,
-    "placeholderNote": "Note: The cover above is an illustrative preview shown while anonymized Power BI screenshots are being prepared for publication.",
-    "gallery": [
-      {
-        "title": "Executive KPI Overview",
-        "caption": "[PLACEHOLDER: Add an anonymized screenshot of the main KPI summary page showing cards, slicers, and trend lines.]",
-        "aspect": "wide",
-        "isPlaceholder": true
-      },
-      {
-        "title": "Power Query & Data Model",
-        "caption": "[PLACEHOLDER: Add a screenshot of the cleaned Power Query transformation steps or star schema relationship view.]",
-        "aspect": "standard",
-        "isPlaceholder": true
-      },
-      {
-        "title": "Detailed Trend View",
-        "caption": "[PLACEHOLDER: Add a screenshot of the filtered category or period comparison visual.]",
-        "aspect": "standard",
-        "isPlaceholder": true
-      }
-    ]
-  },
-  {
     "slug": "gctu-online-voting-system",
     "title": "GCTU Online Voting System",
     "category": "Web Application · Oracle APEX & SQL",
@@ -145,6 +86,155 @@
         "isPlaceholder": false,
         "image": "/images/projects/gctu/gctu-architecture.webp",
         "alt": "Three tier client server architecture diagram connecting Web Browser, Oracle APEX Server, and Oracle Relational Database"
+      }
+    ]
+  },
+  {
+    "slug": "online-crime-reporting-system",
+    "title": "Online Crime Reporting System",
+    "category": "Web Application · PHP & MySQL",
+    "year": "Nov 2022",
+    "organization": "Accra Technical University (HND)",
+    "summary": "A two role web prototype built with PHP and MySQL that lets citizens register, submit incident reports with evidence attachments, and track responses from administrators.",
+    "tags": ["PHP", "MySQL", "HTML", "SASS", "JavaScript", "User Research"],
+    "role": "Web Developer (HND Capstone, Team of 2)",
+    "problem": "Most citizens in Ghana still report crimes either by walking into a police station or calling a hotline, which can be slow, inconvenient, and discouraging when people fear stigma or retaliation. A survey of 102 respondents showed that 87.3% did not want others knowing when or what they reported, yet 93.1% had never heard of an online crime reporting option in the country.",
+    "process": [
+      "Used a mixed methodology combining a quantitative survey of 102 respondents across Ghana (collected with Google Forms and analyzed in Microsoft Excel) with iterative system construction.",
+      "Translated survey findings into requirements for two dedicated roles: citizens who need private reporting, emergency numbers, and status updates, and administrators who triage cases, manage users, and publish notices.",
+      "Designed a three table MySQL relational schema covering administrator credentials, citizen profile records (including region and national ID fields), and incident reports with BLOB support for evidence attachments and witness details.",
+      "Built the responsive frontend and backend using HTML, SASS, JavaScript, and PHP, featuring separate citizen and admin logins, a three step registration wizard, password visibility toggles, and a structured incidence report form.",
+      "Verified core code paths and form logic using white box testing, cleaning up unused variables and validating input formats across login, registration, and reporting screens."
+    ],
+    "outcome": "Delivered a complete, working HND Computer Science capstone prototype submitted in November 2022 at Accra Technical University (with teammate Anokye-Smith Leonel Abeiku). Designed as a digital reporting concept to support the Ghana Police Service, the prototype demonstrated how structured online intake, evidence uploads, and separate administrative oversight can address citizen demand for privacy, backed by 92.2% of surveyed respondents.",
+    "metrics": [
+      {
+        "label": "Core Stack",
+        "value": "PHP + MySQL"
+      },
+      {
+        "label": "User Research",
+        "value": "102 Surveyed Citizens"
+      },
+      {
+        "label": "Delivery",
+        "value": "HND · Nov 2022"
+      }
+    ],
+    "liveUrl": "",
+    "repoUrl": "https://github.com/kagawahub",
+    "coverImage": "/images/projects/ocrs/ocrs-hero.webp",
+    "coverAlt": "Online Crime Reporting System citizen login portal with floating admin sign in card",
+    "visualTheme": "web",
+    "hasPlaceholderMedia": false,
+    "placeholderNote": "",
+    "gallery": [
+      {
+        "title": "Admin Dashboard & Case Overview",
+        "caption": "Administrator workspace displaying sample summary counters for daily cases, confirmed cases, registered users, and total complaints, alongside navigation for Reports, Records, News Post, and Users.",
+        "aspect": "wide",
+        "isPlaceholder": false,
+        "image": "/images/projects/ocrs/ocrs-admin-dashboard.webp",
+        "alt": "OCRS Admin Dashboard showing sidebar navigation and four sample summary metric cards"
+      },
+      {
+        "title": "Three Step Citizen Registration",
+        "caption": "Guided signup flow capturing personal details, region, street address, phone number, and Ghana Card ID across three structured steps to keep account creation manageable.",
+        "aspect": "standard",
+        "isPlaceholder": false,
+        "image": "/images/projects/ocrs/ocrs-register.webp",
+        "alt": "Three step citizen registration form showing Step 1 fields for profile and contact information"
+      },
+      {
+        "title": "Citizen Incidence Report Form",
+        "caption": "Authenticated citizen dashboard with sidebar links for News Feed, Report Form, Feedback, History, Profile, and Help, paired with an incidence form capturing date, time, region, location, crime type, description, and evidence.",
+        "aspect": "standard",
+        "isPlaceholder": false,
+        "image": "/images/projects/ocrs/ocrs-report-form.webp",
+        "alt": "User dashboard showing the Incidence Report submission form with date, time, location, crime type, and description fields"
+      },
+      {
+        "title": "Dedicated Administrator Sign In",
+        "caption": "Separate staff login screen keeping administrative access isolated from the public citizen portal and registration workflow.",
+        "aspect": "standard",
+        "isPlaceholder": false,
+        "image": "/images/projects/ocrs/ocrs-admin-login.webp",
+        "alt": "OCRS Admin dedicated login card with email, password, and forgot password fields"
+      },
+      {
+        "title": "Login Form Validation",
+        "caption": "White box testing verification demonstrating that malformed email addresses are rejected with a clear error message before granting access to the portal.",
+        "aspect": "standard",
+        "isPlaceholder": false,
+        "image": "/images/projects/ocrs/ocrs-login-validation.webp",
+        "alt": "Citizen login form displaying an incorrect email or password validation error for a malformed test email"
+      },
+      {
+        "title": "Survey Findings, Workflow & MySQL Schema",
+        "caption": "Summary of the 102 respondent survey (87.3% wanting privacy, 92.2% supporting an online portal, 93.1% unaware of an existing option), the five step citizen and admin workflow, and the three core MySQL tables.",
+        "aspect": "wide",
+        "isPlaceholder": false,
+        "image": "/images/projects/ocrs/ocrs-research-workflow.webp",
+        "alt": "Infographic showing OCRS survey statistics, five step reporting workflow, and three MySQL database tables"
+      }
+    ]
+  },
+  {
+    "slug": "kpi-review-analysis",
+    "title": "KPI Review Analysis Dashboard",
+    "category": "Data Analytics · Power BI",
+    "year": "2025 to 2026",
+    "organization": "Operational Reporting Initiative",
+    "summary": "Interactive Power BI dashboards built with DAX measures and Power Query to turn raw operational records into clear performance trends for management decisions.",
+    "tags": ["Power BI", "DAX", "Power Query", "Excel", "Data Visualization"],
+    "role": "BI Developer & Data Analyst",
+    "problem": "Operational metrics lived across scattered spreadsheets and manual reports, making it slow for managers to spot performance trends, compare periods, or dig into underperforming indicators.",
+    "process": [
+      "Audited source operational files and standardized inconsistent columns using automated Power Query transformation steps.",
+      "Modeled relationships and wrote reusable DAX measures to calculate KPI targets, variances, and trends across reporting periods.",
+      "Designed a clean Power BI dashboard layout with clear filters so every stakeholder could inspect performance at a glance.",
+      "Validated figures against baseline Excel records so stakeholders could trust every chart during review meetings."
+    ],
+    "outcome": "Replaced manual chart compilation with repeatable, interactive KPI dashboards that make performance trends immediately visible and support faster management decisions.",
+    "metrics": [
+      {
+        "label": "Core Stack",
+        "value": "Power BI + DAX"
+      },
+      {
+        "label": "Reporting Speedup",
+        "value": "[PLACEHOLDER: e.g., Hours saved per review cycle]",
+        "isPlaceholder": true
+      },
+      {
+        "label": "KPIs Tracked",
+        "value": "[PLACEHOLDER: e.g., Number of KPIs or departments]",
+        "isPlaceholder": true
+      }
+    ],
+    "liveUrl": "",
+    "repoUrl": "",
+    "visualTheme": "analytics",
+    "hasPlaceholderMedia": true,
+    "placeholderNote": "Note: The cover above is an illustrative preview shown while anonymized Power BI screenshots are being prepared for publication.",
+    "gallery": [
+      {
+        "title": "Executive KPI Overview",
+        "caption": "[PLACEHOLDER: Add an anonymized screenshot of the main KPI summary page showing cards, slicers, and trend lines.]",
+        "aspect": "wide",
+        "isPlaceholder": true
+      },
+      {
+        "title": "Power Query & Data Model",
+        "caption": "[PLACEHOLDER: Add a screenshot of the cleaned Power Query transformation steps or star schema relationship view.]",
+        "aspect": "standard",
+        "isPlaceholder": true
+      },
+      {
+        "title": "Detailed Trend View",
+        "caption": "[PLACEHOLDER: Add a screenshot of the filtered category or period comparison visual.]",
+        "aspect": "standard",
+        "isPlaceholder": true
       }
     ]
   },

@@ -186,6 +186,83 @@ const personSchema = {
           );
           revealEls.forEach((el) => observer.observe(el));
         }
+
+        // Reading progress bar + active navigation scrollspy
+        const progressEl = document.getElementById('scroll-progress');
+        const navLinks = Array.from(document.querySelectorAll('[data-nav-section]'));
+        const isProjectPage = window.location.pathname.startsWith('/projects/');
+
+        const setActiveNav = (activeId) => {
+          navLinks.forEach((link) => {
+            if (link.getAttribute('data-nav-section') === activeId) {
+              link.setAttribute('aria-current', 'true');
+            } else {
+              link.removeAttribute('aria-current');
+            }
+          });
+        };
+
+        const trackedSections = [];
+        if (isProjectPage) {
+          setActiveNav('work');
+        } else if (navLinks.length > 0) {
+          const seen = new Set();
+          navLinks.forEach((link) => {
+            const id = link.getAttribute('data-nav-section');
+            if (!id || seen.has(id)) return;
+            seen.add(id);
+            const section = document.getElementById(id);
+            if (section) trackedSections.push({ id, section });
+          });
+        }
+
+        let currentActiveId = isProjectPage ? 'work' : '';
+        let scrollRaf = 0;
+
+        const updateScrollUI = () => {
+          scrollRaf = 0;
+          const scrollY = window.scrollY || window.pageYOffset || 0;
+          const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+
+          if (progressEl && 'value' in progressEl) {
+            const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollY / docHeight) * 100)) : 0;
+            progressEl.value = pct;
+            progressEl.classList.toggle('is-active', scrollY > 8 && docHeight > 80);
+          }
+
+          if (!isProjectPage && trackedSections.length > 0) {
+            const offset = Math.min(220, window.innerHeight * 0.3);
+            let nextId = '';
+
+            if (docHeight > 0 && scrollY >= docHeight - 24) {
+              nextId = trackedSections[trackedSections.length - 1].id;
+            } else {
+              for (let i = 0; i < trackedSections.length; i++) {
+                const top = trackedSections[i].section.getBoundingClientRect().top;
+                if (top <= offset) {
+                  nextId = trackedSections[i].id;
+                }
+              }
+            }
+
+            if (nextId !== currentActiveId) {
+              currentActiveId = nextId;
+              setActiveNav(nextId);
+            }
+          }
+        };
+
+        const onScrollOrResize = () => {
+          if (!scrollRaf) {
+            scrollRaf = window.requestAnimationFrame(updateScrollUI);
+          }
+        };
+
+        if (progressEl || trackedSections.length > 0) {
+          window.addEventListener('scroll', onScrollOrResize, { passive: true });
+          window.addEventListener('resize', onScrollOrResize, { passive: true });
+          updateScrollUI();
+        }
       })();
     </script>
 

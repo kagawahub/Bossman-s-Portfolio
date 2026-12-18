@@ -24,6 +24,38 @@ interface Props {
 
 const { project, nextProject } = Astro.props;
 const site = siteRaw as SiteData;
+
+interface LightboxSlide {
+  src: string;
+  alt: string;
+  title: string;
+  caption: string;
+}
+
+const lightboxSlides: LightboxSlide[] = [];
+let heroSlideIndex: number | null = null;
+if (project.coverImage) {
+  heroSlideIndex = lightboxSlides.length;
+  lightboxSlides.push({
+    src: project.coverImage,
+    alt: project.coverAlt ?? project.title,
+    title: `${project.title} · Overview`,
+    caption: project.summary,
+  });
+}
+
+const gallerySlideIndex = new Map<number, number>();
+project.gallery.forEach((item, idx) => {
+  if (item.image) {
+    gallerySlideIndex.set(idx, lightboxSlides.length);
+    lightboxSlides.push({
+      src: item.image,
+      alt: item.alt ?? item.title,
+      title: item.title,
+      caption: item.caption,
+    });
+  }
+});
 ---
 
 <BaseLayout
@@ -98,14 +130,37 @@ const site = siteRaw as SiteData;
 
       <!-- Hero Visual -->
       <div class="mt-10 overflow-hidden rounded-2xl border border-line bg-surface shadow-md">
-        <ProjectVisual
-          theme={project.visualTheme}
-          title={project.title}
-          image={project.coverImage}
-          alt={project.coverAlt ?? project.title}
-          hasPlaceholder={project.hasPlaceholderMedia}
-          showCover
-        />
+        {heroSlideIndex !== null ? (
+          <button
+            type="button"
+            data-open-lightbox={String(heroSlideIndex)}
+            aria-haspopup="dialog"
+            aria-label={`Inspect larger image: ${project.title} overview`}
+            class="group relative block w-full text-left cursor-zoom-in focus-visible:outline-none"
+          >
+            <ProjectVisual
+              theme={project.visualTheme}
+              title={project.title}
+              image={project.coverImage}
+              alt={project.coverAlt ?? project.title}
+              hasPlaceholder={project.hasPlaceholderMedia}
+              showCover
+            />
+            <span class="pointer-events-none absolute right-4 bottom-4 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-slate-950/75 px-3 py-1.5 font-mono text-[11px] font-semibold text-slate-100 opacity-0 backdrop-blur-md transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
+              <Icon name="search" class="h-3.5 w-3.5" />
+              <span>Click to expand</span>
+            </span>
+          </button>
+        ) : (
+          <ProjectVisual
+            theme={project.visualTheme}
+            title={project.title}
+            image={project.coverImage}
+            alt={project.coverAlt ?? project.title}
+            hasPlaceholder={project.hasPlaceholderMedia}
+            showCover
+          />
+        )}
       </div>
 
       {project.hasPlaceholderMedia && (
@@ -214,7 +269,7 @@ const site = siteRaw as SiteData;
               {item.image ? (
                 <button
                   type="button"
-                  data-open-lightbox={`gallery-lightbox-${idx}`}
+                  data-open-lightbox={String(gallerySlideIndex.get(idx) ?? 0)}
                   aria-haspopup="dialog"
                   aria-label={`Inspect larger image: ${item.title}`}
                   class="block w-full text-left cursor-zoom-in focus-visible:outline-none"
@@ -258,41 +313,107 @@ const site = siteRaw as SiteData;
           ))}
         </div>
 
-        {project.gallery.map((item, idx) =>
-          item.image ? (
+        {lightboxSlides.length > 0 && (
+          <>
             <dialog
-              id={`gallery-lightbox-${idx}`}
-              data-gallery-lightbox
-              aria-labelledby={`gallery-lightbox-title-${idx}`}
+              id="project-lightbox"
+              aria-labelledby="project-lightbox-title"
+              aria-describedby="project-lightbox-caption"
               class="site-dialog site-dialog-lightbox"
             >
               <div class="card-surface overflow-hidden rounded-2xl shadow-2xl">
-                <div class="flex items-center justify-between gap-4 border-b border-line px-5 py-3.5">
-                  <h3 id={`gallery-lightbox-title-${idx}`} class="font-display text-sm font-bold text-ink sm:text-base">
-                    {item.title}
-                  </h3>
-                  <button
-                    type="button"
-                    data-close-lightbox
-                    aria-label={`Close ${item.title}`}
-                    class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-page text-ink-secondary transition-colors hover:border-accent hover:text-ink cursor-pointer"
-                  >
-                    <Icon name="close" class="h-4 w-4" />
-                  </button>
+                <div class="flex items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5 sm:py-3.5">
+                  <div class="flex min-w-0 items-center gap-2.5">
+                    <h3 id="project-lightbox-title" class="truncate font-display text-sm font-bold text-ink sm:text-base">
+                      {lightboxSlides[0].title}
+                    </h3>
+                    {lightboxSlides.length > 1 && (
+                      <span
+                        id="project-lightbox-counter"
+                        class="shrink-0 rounded-md bg-subtle px-2 py-0.5 font-mono text-[11px] font-semibold text-ink-secondary"
+                        aria-live="polite"
+                      >
+                        1 / {lightboxSlides.length}
+                      </span>
+                    )}
+                  </div>
+
+                  <div class="flex shrink-0 items-center gap-1.5">
+                    {lightboxSlides.length > 1 && (
+                      <>
+                        <button
+                          type="button"
+                          data-lightbox-prev
+                          aria-label="Previous image"
+                          class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-page text-ink-secondary transition-colors hover:border-accent hover:text-ink cursor-pointer"
+                        >
+                          <Icon name="chevron-left" class="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          data-lightbox-next
+                          aria-label="Next image"
+                          class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-page text-ink-secondary transition-colors hover:border-accent hover:text-ink cursor-pointer"
+                        >
+                          <Icon name="chevron-right" class="h-4 w-4" />
+                        </button>
+                      </>
+                    )}
+                    <button
+                      type="button"
+                      data-close-lightbox
+                      aria-label="Close image viewer"
+                      class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-page text-ink-secondary transition-colors hover:border-accent hover:text-ink cursor-pointer"
+                    >
+                      <Icon name="close" class="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
-                <div class="bg-[#0b1120]">
+
+                <div id="project-lightbox-stage" class="group/stage relative bg-[#0b1120]">
                   <img
-                    src={item.image}
-                    alt={item.alt ?? item.title}
-                    class="max-h-[calc(100dvh-10rem)] w-full object-contain"
+                    id="project-lightbox-img"
+                    src={lightboxSlides[0].src}
+                    alt={lightboxSlides[0].alt}
+                    class="max-h-[calc(100dvh-11rem)] w-full object-contain select-none"
                   />
+
+                  {lightboxSlides.length > 1 && (
+                    <>
+                      <button
+                        type="button"
+                        data-lightbox-prev
+                        aria-label="Previous image"
+                        class="absolute top-1/2 left-3 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-slate-950/70 text-white backdrop-blur-md transition-all hover:border-white/50 hover:bg-slate-900/90 focus-visible:opacity-100 sm:inline-flex sm:opacity-0 sm:group-hover/stage:opacity-100 cursor-pointer"
+                      >
+                        <Icon name="chevron-left" class="h-5 w-5" />
+                      </button>
+                      <button
+                        type="button"
+                        data-lightbox-next
+                        aria-label="Next image"
+                        class="absolute top-1/2 right-3 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-slate-950/70 text-white backdrop-blur-md transition-all hover:border-white/50 hover:bg-slate-900/90 focus-visible:opacity-100 sm:inline-flex sm:opacity-0 sm:group-hover/stage:opacity-100 cursor-pointer"
+                      >
+                        <Icon name="chevron-right" class="h-5 w-5" />
+                      </button>
+                    </>
+                  )}
                 </div>
-                <p class="border-t border-line px-5 py-3 text-xs leading-relaxed text-ink-secondary">
-                  {item.caption}
-                </p>
+
+                <div class="flex items-start justify-between gap-4 border-t border-line px-4 py-3 sm:px-5">
+                  <p id="project-lightbox-caption" class="text-xs leading-relaxed text-ink-secondary">
+                    {lightboxSlides[0].caption}
+                  </p>
+                  {lightboxSlides.length > 1 && (
+                    <span class="hidden shrink-0 font-mono text-[11px] text-ink-muted md:inline">
+                      ← / → · Esc
+                    </span>
+                  )}
+                </div>
               </div>
             </dialog>
-          ) : null
+            <script type="application/json" id="project-lightbox-data" set:html={JSON.stringify(lightboxSlides)} />
+          </>
         )}
       </section>
 
@@ -318,24 +439,117 @@ const site = siteRaw as SiteData;
 
 <script is:inline>
   (() => {
+    const dialog = document.getElementById('project-lightbox');
+    const dataEl = document.getElementById('project-lightbox-data');
+    if (!dialog || !dataEl || typeof dialog.showModal !== 'function') return;
+
+    let slides = [];
+    try {
+      slides = JSON.parse(dataEl.textContent || '[]');
+    } catch {
+      return;
+    }
+    if (!Array.isArray(slides) || slides.length === 0) return;
+
+    const imgEl = document.getElementById('project-lightbox-img');
+    const titleEl = document.getElementById('project-lightbox-title');
+    const captionEl = document.getElementById('project-lightbox-caption');
+    const counterEl = document.getElementById('project-lightbox-counter');
+    const stageEl = document.getElementById('project-lightbox-stage');
+    let currentIndex = 0;
+
+    const preload = (idx) => {
+      if (slides.length <= 1) return;
+      const target = slides[(idx + slides.length) % slides.length];
+      if (target && target.src) {
+        const pre = new Image();
+        pre.src = target.src;
+      }
+    };
+
+    const render = (idx) => {
+      currentIndex = ((idx % slides.length) + slides.length) % slides.length;
+      const slide = slides[currentIndex];
+      if (!slide) return;
+      if (imgEl) {
+        imgEl.setAttribute('src', slide.src);
+        imgEl.setAttribute('alt', slide.alt || slide.title || '');
+      }
+      if (titleEl) titleEl.textContent = slide.title || '';
+      if (captionEl) captionEl.textContent = slide.caption || '';
+      if (counterEl) counterEl.textContent = `${currentIndex + 1} / ${slides.length}`;
+      preload(currentIndex + 1);
+      preload(currentIndex - 1);
+    };
+
     document.querySelectorAll('[data-open-lightbox]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const id = btn.getAttribute('data-open-lightbox');
-        if (!id) return;
-        const dialog = document.getElementById(id);
-        if (dialog && typeof dialog.showModal === 'function') {
-          dialog.showModal();
-        }
+        const raw = btn.getAttribute('data-open-lightbox');
+        const idx = raw ? parseInt(raw, 10) : 0;
+        render(Number.isFinite(idx) ? idx : 0);
+        if (!dialog.open) dialog.showModal();
       });
     });
 
-    document.querySelectorAll('[data-gallery-lightbox]').forEach((dialog) => {
-      dialog.querySelectorAll('[data-close-lightbox]').forEach((closeBtn) => {
-        closeBtn.addEventListener('click', () => dialog.close());
-      });
-      dialog.addEventListener('click', (event) => {
-        if (event.target === dialog) dialog.close();
-      });
+    dialog.querySelectorAll('[data-lightbox-prev]').forEach((btn) => {
+      btn.addEventListener('click', () => render(currentIndex - 1));
     });
+
+    dialog.querySelectorAll('[data-lightbox-next]').forEach((btn) => {
+      btn.addEventListener('click', () => render(currentIndex + 1));
+    });
+
+    dialog.querySelectorAll('[data-close-lightbox]').forEach((btn) => {
+      btn.addEventListener('click', () => dialog.close());
+    });
+
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+
+    dialog.addEventListener('keydown', (event) => {
+      if (!dialog.open || slides.length <= 1) return;
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        render(currentIndex - 1);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        render(currentIndex + 1);
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        render(0);
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        render(slides.length - 1);
+      }
+    });
+
+    if (stageEl && slides.length > 1) {
+      let touchStartX = 0;
+      let touchStartY = 0;
+      stageEl.addEventListener(
+        'touchstart',
+        (event) => {
+          const touch = event.changedTouches[0];
+          if (!touch) return;
+          touchStartX = touch.clientX;
+          touchStartY = touch.clientY;
+        },
+        { passive: true }
+      );
+      stageEl.addEventListener(
+        'touchend',
+        (event) => {
+          const touch = event.changedTouches[0];
+          if (!touch) return;
+          const dx = touch.clientX - touchStartX;
+          const dy = touch.clientY - touchStartY;
+          if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) {
+            render(dx < 0 ? currentIndex + 1 : currentIndex - 1);
+          }
+        },
+        { passive: true }
+      );
+    }
   })();
 </script>

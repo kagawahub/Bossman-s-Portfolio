@@ -40,7 +40,8 @@ const site = siteRaw as SiteData;
       {site.nav.map((item) => (
         <a
           href={item.href}
-          class="rounded-lg px-3.5 py-2 text-sm font-medium text-ink-secondary transition-colors hover:bg-subtle hover:text-ink"
+          data-nav-section={item.href.replace(/^\/#/, '')}
+          class="nav-link rounded-lg px-3.5 py-2 text-sm font-medium text-ink-secondary transition-colors hover:bg-subtle hover:text-ink"
         >
           {item.label}
         </a>
@@ -88,7 +89,8 @@ const site = siteRaw as SiteData;
         <a
           href={item.href}
           data-mobile-nav-link
-          class="rounded-lg px-3 py-2.5 text-base font-medium text-ink-secondary transition-colors hover:bg-subtle hover:text-ink"
+          data-nav-section={item.href.replace(/^\/#/, '')}
+          class="mobile-nav-link rounded-lg px-3 py-2.5 text-base font-medium text-ink-secondary transition-colors hover:bg-subtle hover:text-ink"
         >
           {item.label}
         </a>
@@ -105,4 +107,5 @@ const site = siteRaw as SiteData;
       </a>
     </div>
   </nav>
+  <progress id="scroll-progress" class="scroll-progress" value="0" max="100" aria-hidden="true"></progress>
 </header>

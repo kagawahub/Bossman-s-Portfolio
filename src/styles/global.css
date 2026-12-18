@@ -179,7 +179,49 @@
   max-width: 65ch;
 }
 
+/* Smooth cross-document page transitions (Chromium & Safari; graceful fallback elsewhere) */
+@view-transition {
+  navigation: auto;
+}
+
+@keyframes vt-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+::view-transition-old(root) {
+  animation: 180ms cubic-bezier(0.4, 0, 1, 1) both vt-fade-out;
+}
+
+::view-transition-new(root) {
+  animation: 240ms cubic-bezier(0.22, 1, 0.36, 1) both vt-fade-in;
+}
+
+::view-transition-old(site-header),
+::view-transition-new(site-header) {
+  animation: none;
+}
+
 .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  view-transition-name: site-header;
   background-color: var(--bg-header);
   border-bottom: 1px solid var(--border-subtle);
   box-shadow: 0 4px 20px -12px rgba(15, 23, 42, 0.16);
@@ -189,6 +231,76 @@
 
 [data-theme="dark"] .site-header {
   box-shadow: none;
+}
+
+/* Razor-thin reading progress bar anchored along the bottom seam of the sticky header */
+.scroll-progress {
+  appearance: none;
+  -webkit-appearance: none;
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 2px;
+  border: none;
+  background: transparent;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.scroll-progress.is-active {
+  opacity: 1;
+}
+
+.scroll-progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+.scroll-progress::-webkit-progress-value {
+  background: linear-gradient(90deg, var(--accent) 0%, #14b8a6 100%);
+  border-radius: 0 2px 2px 0;
+}
+
+.scroll-progress::-moz-progress-bar {
+  background: linear-gradient(90deg, var(--accent) 0%, #14b8a6 100%);
+  border-radius: 0 2px 2px 0;
+}
+
+/* Scrollspy active navigation link indicator */
+.nav-link {
+  position: relative;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.75rem;
+  bottom: 0.2rem;
+  height: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--accent), #14b8a6);
+  transform: scaleX(0);
+  transform-origin: center;
+  opacity: 0;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+}
+
+.nav-link[aria-current="true"] {
+  color: var(--accent);
+  background-color: var(--bg-accent-soft);
+  font-weight: 600;
+}
+
+.nav-link[aria-current="true"]::after {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+.mobile-nav-link[aria-current="true"] {
+  color: var(--accent);
+  background-color: var(--bg-accent-soft);
+  font-weight: 600;
 }
 
 .card-surface {
@@ -1137,12 +1249,24 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+
   .js-enabled .reveal {
     opacity: 1;
     transform: none;
     transition: none;
   }
 
+  .scroll-progress,
+  .nav-link::after,
   .card-surface,
   .card-interactive:hover,
   .experience-card::before,

@@ -29,6 +29,7 @@ const supabaseTestimonialsTable = site.contact.supabaseTestimonialsTable || 'tes
     data-supabase-key={supabaseKey}
     data-supabase-table={supabaseTable}
     data-supabase-visits-table={supabaseVisitsTable}
+    data-supabase-events-table="site_events"
     data-supabase-testimonials-table={supabaseTestimonialsTable}
     class="container-site py-8 sm:py-10"
   >
@@ -653,6 +654,40 @@ const supabaseTestimonialsTable = site.contact.supabaseTestimonialsTable || 'tes
               <div id="visits-devices" class="mt-4 grid grid-cols-3 gap-3"></div>
             </div>
           </div>
+        </div>
+
+        <!-- Visitor Engagement (Clicks & Downloads) -->
+        <div class="card-surface rounded-2xl p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-ink">Visitor Engagement</h3>
+              <p class="mt-0.5 text-xs text-ink-secondary">
+                Anonymous clicks and downloads across your site (CV, email, LinkedIn, GitHub, and phone).
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span
+                id="events-total-badge"
+                class="rounded-full bg-accent-soft px-2.5 py-0.5 font-mono text-xs font-semibold text-accent"
+              >
+                0 actions
+              </span>
+              <button
+                type="button"
+                id="events-export-btn"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-accent hover:bg-subtle cursor-pointer"
+              >
+                <Icon name="download" class="h-3.5 w-3.5 text-accent" />
+                <span>Export CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <p
+            id="events-setup-note"
+            class="mt-4 hidden rounded-xl border border-line bg-page px-3.5 py-2.5 text-xs text-ink-secondary"
+          ></p>
+          <div id="events-breakdown" class="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-3"></div>
         </div>
 
         <!-- Recent Visits Table -->

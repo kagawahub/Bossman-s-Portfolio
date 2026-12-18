@@ -3,6 +3,13 @@ import { createTestimonialsController } from './admin-testimonials';
 
 type MessageStatus = 'new' | 'read' | 'replied' | 'archived';
 type DeviceType = 'mobile' | 'tablet' | 'desktop';
+type EventName =
+  | 'cv_download'
+  | 'email_copy'
+  | 'email_click'
+  | 'linkedin_click'
+  | 'github_click'
+  | 'phone_click';
 
 interface ContactMessage {
   id: number;
@@ -28,6 +35,25 @@ interface SiteVisit {
   created_at: string;
 }
 
+interface SiteEvent {
+  id: number;
+  visitor_id: string;
+  event_name: EventName;
+  page_path: string;
+  label: string;
+  device_type: DeviceType;
+  created_at: string;
+}
+
+const EVENT_ORDER: { name: EventName; label: string }[] = [
+  { name: 'cv_download', label: 'CV Downloads' },
+  { name: 'email_copy', label: 'Email Copies' },
+  { name: 'email_click', label: 'Email Clicks' },
+  { name: 'linkedin_click', label: 'LinkedIn Clicks' },
+  { name: 'github_click', label: 'GitHub Clicks' },
+  { name: 'phone_click', label: 'Phone Clicks' },
+];
+
 function formatLocation(city?: string, country?: string): string {
   const cleanCity = (city || '').trim();
   const cleanCountry = (country || '').trim();
@@ -50,6 +76,7 @@ const PAGE_LABELS: Record<string, string> = {
   '/': 'Home Page (/)',
   '/projects/kpi-review-analysis': 'Case Study: KPI Review Analysis',
   '/projects/gctu-online-voting-system': 'Case Study: GCTU Voting System',
+  '/projects/online-crime-reporting-system': 'Case Study: Crime Reporting System',
   '/projects/responsive-web-design': 'Case Study: Responsive Web Design',
 };
 
@@ -96,6 +123,7 @@ export function initAdminWorkspace(): void {
   const supabaseKey = root.dataset.supabaseKey || '';
   const tableName = root.dataset.supabaseTable || 'contact_messages';
   const visitsTableName = root.dataset.supabaseVisitsTable || 'site_visits';
+  const eventsTableName = root.dataset.supabaseEventsTable || 'site_events';
   const testimonialsTableName = root.dataset.supabaseTestimonialsTable || 'testimonials';
 
   const authLoading = document.getElementById('admin-auth-loading');
@@ -186,6 +214,10 @@ export function initAdminWorkspace(): void {
   const visitsRefreshBtn = document.getElementById('visits-refresh-btn') as HTMLButtonElement | null;
   const visitsExportBtn = document.getElementById('visits-export-btn') as HTMLButtonElement | null;
   const visitsBanner = document.getElementById('visits-banner');
+  const eventsTotalBadge = document.getElementById('events-total-badge');
+  const eventsExportBtn = document.getElementById('events-export-btn') as HTMLButtonElement | null;
+  const eventsSetupNote = document.getElementById('events-setup-note');
+  const eventsBreakdown = document.getElementById('events-breakdown');
 
   if (!supabaseUrl || !supabaseKey) {
     if (authLoading) authLoading.classList.add('hidden');
@@ -227,6 +259,7 @@ export function initAdminWorkspace(): void {
 
   let messages: ContactMessage[] = [];
   let visits: SiteVisit[] = [];
+  let events: SiteEvent[] = [];
   let selectedId: number | null = null;
   let activeFilter: 'all' | MessageStatus = 'all';
   let searchQuery = '';
@@ -945,6 +978,90 @@ export function initAdminWorkspace(): void {
     renderVisitsAnalytics();
   }
 
+  function renderEventsAnalytics(): void {
+    const total = events.length;
+    if (eventsTotalBadge) {
+      eventsTotalBadge.textContent = `${total} ${total === 1 ? 'action' : 'actions'}`;
+    }
+    if (!eventsBreakdown) return;
+    eventsBreakdown.textContent = '';
+
+    const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    const totals = new Map<EventName, number>();
+    const weekTotals = new Map<EventName, number>();
+    events.forEach((ev) => {
+      totals.set(ev.event_name, (totals.get(ev.event_name) ?? 0) + 1);
+      const ts = new Date(ev.created_at).getTime();
+      if (!Number.isNaN(ts) && ts >= weekAgo) {
+        weekTotals.set(ev.event_name, (weekTotals.get(ev.event_name) ?? 0) + 1);
+      }
+    });
+
+    const maxVal = Math.max(1, ...EVENT_ORDER.map((item) => totals.get(item.name) ?? 0));
+    EVENT_ORDER.forEach((item) => {
+      const count = totals.get(item.name) ?? 0;
+      const weekCount = weekTotals.get(item.name) ?? 0;
+
+      const card = document.createElement('div');
+      card.className = 'rounded-xl border border-line bg-page p-3.5 space-y-2';
+
+      const topRow = document.createElement('div');
+      topRow.className = 'flex items-baseline justify-between gap-2';
+
+      const labelEl = document.createElement('span');
+      labelEl.className = 'truncate text-xs font-semibold text-ink-secondary';
+      labelEl.textContent = item.label;
+
+      const valEl = document.createElement('span');
+      valEl.className = 'shrink-0 font-display text-xl font-extrabold text-ink';
+      valEl.textContent = String(count);
+
+      topRow.append(labelEl, valEl);
+
+      const progress = document.createElement('progress');
+      progress.className = 'admin-progress';
+      progress.max = maxVal;
+      progress.value = count;
+
+      const subEl = document.createElement('p');
+      subEl.className = 'font-mono text-[11px] text-ink-muted';
+      subEl.textContent = `${weekCount} in last 7 days`;
+
+      card.append(topRow, progress, subEl);
+      eventsBreakdown.appendChild(card);
+    });
+  }
+
+  async function loadEvents(): Promise<void> {
+    if (eventsSetupNote) {
+      eventsSetupNote.classList.add('hidden');
+      eventsSetupNote.textContent = '';
+    }
+
+    const { data, error } = await supabase
+      .from(eventsTableName)
+      .select('id, visitor_id, event_name, page_path, label, device_type, created_at')
+      .order('created_at', { ascending: false })
+      .limit(5000);
+
+    if (error) {
+      const msgLower = error.message.toLowerCase();
+      if (eventsSetupNote) {
+        eventsSetupNote.textContent =
+          msgLower.includes('site_events') || error.code === '42P01' || error.code === 'PGRST205'
+            ? 'Run supabase/site_events.sql in your Supabase SQL Editor to enable engagement tracking, then click Refresh.'
+            : `Could not load engagement events: ${error.message}`;
+        eventsSetupNote.classList.remove('hidden');
+      }
+      events = [];
+      renderEventsAnalytics();
+      return;
+    }
+
+    events = (data ?? []) as SiteEvent[];
+    renderEventsAnalytics();
+  }
+
   async function updateMessageStatus(nextStatus: MessageStatus): Promise<void> {
     if (selectedId === null) return;
     const id = selectedId;
@@ -1057,6 +1174,27 @@ export function initAdminWorkspace(): void {
       ])
     );
     showBannerEl(visitsBanner, `Exported ${visits.length} ${visits.length === 1 ? 'visit' : 'visits'} to CSV.`);
+  }
+
+  function exportEventsCsv(): void {
+    if (events.length === 0) {
+      showBannerEl(visitsBanner, 'No engagement events recorded yet to export.', true);
+      return;
+    }
+    downloadCsv(
+      `site-events-${new Date().toISOString().slice(0, 10)}.csv`,
+      ['id', 'created_at', 'event_name', 'page_path', 'label', 'device_type', 'visitor_id'],
+      events.map((ev) => [
+        ev.id,
+        ev.created_at,
+        ev.event_name,
+        ev.page_path,
+        ev.label,
+        ev.device_type,
+        ev.visitor_id,
+      ])
+    );
+    showBannerEl(visitsBanner, `Exported ${events.length} ${events.length === 1 ? 'event' : 'events'} to CSV.`);
   }
 
   // Event wiring: Login
@@ -1278,11 +1416,15 @@ export function initAdminWorkspace(): void {
   });
 
   visitsRefreshBtn?.addEventListener('click', () => {
-    void loadVisits();
+    void Promise.all([loadVisits(), loadEvents()]);
   });
 
   visitsExportBtn?.addEventListener('click', () => {
     exportVisitsCsv();
+  });
+
+  eventsExportBtn?.addEventListener('click', () => {
+    exportEventsCsv();
   });
 
   // Event wiring: Message detail actions
@@ -1329,7 +1471,7 @@ export function initAdminWorkspace(): void {
     }
     setAuthUI(session);
     if (session?.user && !needsPasswordSetup) {
-      void Promise.all([loadMessages(), loadVisits(), testimonialsCtrl.load()]);
+      void Promise.all([loadMessages(), loadVisits(), loadEvents(), testimonialsCtrl.load()]);
     }
   });
 
@@ -1349,7 +1491,7 @@ export function initAdminWorkspace(): void {
     const { data } = await supabase.auth.getSession();
     setAuthUI(data.session);
     if (data.session?.user && !needsPasswordSetup) {
-      void Promise.all([loadMessages(), loadVisits(), testimonialsCtrl.load()]);
+      void Promise.all([loadMessages(), loadVisits(), loadEvents(), testimonialsCtrl.load()]);
     }
   }
 

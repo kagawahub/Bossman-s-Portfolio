@@ -278,8 +278,6 @@ const personSchema = {
             if (pagePath === '/admin' || pagePath.startsWith('/admin/')) return;
 
             const sessionKey = `portfolio_visit_v2:${pagePath}`;
-            if (sessionStorage.getItem(sessionKey)) return;
-            sessionStorage.setItem(sessionKey, '1');
 
             let visitorId = localStorage.getItem('portfolio_vid');
             if (!visitorId) {
@@ -290,34 +288,85 @@ const personSchema = {
               localStorage.setItem('portfolio_vid', visitorId);
             }
 
-            let referrer = 'Direct';
-            if (document.referrer) {
-              try {
-                const refUrl = new URL(document.referrer);
-                if (refUrl.hostname && refUrl.hostname !== host) {
-                  referrer = refUrl.hostname.replace(/^www\./, '').slice(0, 200);
-                }
-              } catch {
-                referrer = 'Direct';
-              }
-            }
-
             const width = window.innerWidth || 1280;
             const deviceType = width < 640 ? 'mobile' : width < 1024 ? 'tablet' : 'desktop';
 
-            fetch('/api/visit', {
-              method: 'POST',
-              keepalive: true,
-              headers: {
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify({
-                visitor_id: visitorId,
-                page_path: pagePath.slice(0, 200),
-                referrer,
-                device_type: deviceType,
-              }),
-            }).catch(() => {});
+            if (!sessionStorage.getItem(sessionKey)) {
+              sessionStorage.setItem(sessionKey, '1');
+
+              let referrer = 'Direct';
+              if (document.referrer) {
+                try {
+                  const refUrl = new URL(document.referrer);
+                  if (refUrl.hostname && refUrl.hostname !== host) {
+                    referrer = refUrl.hostname.replace(/^www\./, '').slice(0, 200);
+                  }
+                } catch {
+                  referrer = 'Direct';
+                }
+              }
+
+              fetch('/api/visit', {
+                method: 'POST',
+                keepalive: true,
+                headers: {
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                  visitor_id: visitorId,
+                  page_path: pagePath.slice(0, 200),
+                  referrer,
+                  device_type: deviceType,
+                }),
+              }).catch(() => {});
+            }
+
+            // Privacy-friendly engagement event tracking (once per event per page per session)
+            document.addEventListener('click', (event) => {
+              try {
+                const target = event.target instanceof Element ? event.target.closest('[data-track-event], a[href]') : null;
+                if (!target) return;
+
+                let eventName = target.getAttribute('data-track-event') || '';
+                if (!eventName && target instanceof HTMLAnchorElement) {
+                  const href = (target.getAttribute('href') || '').trim().toLowerCase();
+                  if (href.includes('/resume.pdf')) eventName = 'cv_download';
+                  else if (href.startsWith('mailto:')) eventName = 'email_click';
+                  else if (href.startsWith('tel:')) eventName = 'phone_click';
+                  else if (href.includes('linkedin.com')) eventName = 'linkedin_click';
+                  else if (href.includes('github.com')) eventName = 'github_click';
+                }
+                if (!eventName) return;
+
+                const evtKey = `portfolio_evt_v1:${eventName}:${pagePath}`;
+                if (sessionStorage.getItem(evtKey)) return;
+                sessionStorage.setItem(evtKey, '1');
+
+                const explicitLabel = target.getAttribute('data-track-label');
+                const sectionEl = target.closest('section[id]');
+                const label = (
+                  explicitLabel ||
+                  (target.closest('header') ? 'Header' : target.closest('footer') ? 'Footer' : sectionEl?.id || 'Page')
+                ).slice(0, 120);
+
+                fetch('/api/event', {
+                  method: 'POST',
+                  keepalive: true,
+                  headers: {
+                    'Content-Type': 'application/json',
+                  },
+                  body: JSON.stringify({
+                    visitor_id: visitorId,
+                    event_name: eventName,
+                    page_path: pagePath.slice(0, 200),
+                    label,
+                    device_type: deviceType,
+                  }),
+                }).catch(() => {});
+              } catch {
+                // Never disrupt user interaction
+              }
+            });
           } catch {
             // Never disrupt page experience if storage or network is unavailable
           }

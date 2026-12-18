@@ -13,11 +13,12 @@ create table if not exists public.admin_emails (
   created_at timestamptz not null default now()
 );
 
--- Seed authorized admins (safe to re-run)
+-- Seed authorized admins (replace with real admin emails before running;
+-- keep personal addresses out of version control).
 insert into public.admin_emails (email, label)
 values
-  ('ghowusuboss@gmail.com', 'Owner'),
-  ('emmanuellaseyram81@gmail.com', 'Admin')
+  ('owner@example.com', 'Owner'),
+  ('admin@example.com', 'Admin')
 on conflict (email) do nothing;
 
 -- Least-privilege grants: authenticated users can only check their own row;

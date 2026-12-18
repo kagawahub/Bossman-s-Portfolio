@@ -8,6 +8,10 @@ interface VisitPayload {
 }
 
 const VALID_DEVICES = new Set<DeviceType>(['mobile', 'tablet', 'desktop']);
+const MAX_BODY_BYTES = 2048;
+const ALLOWED_ORIGINS = new Set<string>([
+  'https://bossmanportfolio-lake.vercel.app',
+]);
 
 // Public Supabase Data API config (INSERT-only for anon, enforced by Postgres RLS)
 const DEFAULT_SUPABASE_URL = 'https://qaamjxuazpbxjreiykhj.supabase.co';
@@ -67,17 +71,56 @@ async function lookupFallbackGeo(ip: string): Promise<{ country: string; city: s
   }
 }
 
+function isAllowedOrigin(headers: Headers): boolean {
+  const secFetchSite = (headers.get('sec-fetch-site') || '').trim().toLowerCase();
+  if (secFetchSite === 'cross-site') return false;
+
+  const origin = (headers.get('origin') || '').trim();
+  if (!origin) return false;
+  if (ALLOWED_ORIGINS.has(origin)) return true;
+
+  const host = (headers.get('x-forwarded-host') || headers.get('host') || '').trim();
+  return Boolean(host) && origin === `https://${host}`;
+}
+
 export async function POST(request: Request): Promise<Response> {
+  const jsonHeaders = {
+    'Content-Type': 'application/json',
+    'Cache-Control': 'no-store',
+  };
+
+  if (!isAllowedOrigin(request.headers)) {
+    return new Response(JSON.stringify({ ok: false }), {
+      status: 403,
+      headers: jsonHeaders,
+    });
+  }
+
+  const contentLength = Number(request.headers.get('content-length') || '0');
+  if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
+    return new Response(JSON.stringify({ ok: false }), {
+      status: 413,
+      headers: jsonHeaders,
+    });
+  }
+
   const supabaseUrl = (getEnv('PUBLIC_SUPABASE_URL') || DEFAULT_SUPABASE_URL).replace(/\/+$/, '');
   const supabaseKey = getEnv('PUBLIC_SUPABASE_PUBLISHABLE_KEY') || DEFAULT_SUPABASE_KEY;
 
   let body: VisitPayload;
   try {
-    body = (await request.json()) as VisitPayload;
+    const rawText = await request.text();
+    if (rawText.length > MAX_BODY_BYTES) {
+      return new Response(JSON.stringify({ ok: false }), {
+        status: 413,
+        headers: jsonHeaders,
+      });
+    }
+    body = JSON.parse(rawText) as VisitPayload;
   } catch {
     return new Response(JSON.stringify({ error: 'Invalid JSON payload' }), {
       status: 400,
-      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+      headers: jsonHeaders,
     });
   }
 
@@ -151,8 +194,8 @@ export async function POST(request: Request): Promise<Response> {
     console.error('[api/visit] Failed to record visit:', error);
   }
 
-  return new Response(JSON.stringify({ ok: saved, country, city, country_code: countryCode }), {
+  return new Response(JSON.stringify({ ok: saved }), {
     status: 200,
-    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+    headers: jsonHeaders,
   });
 }

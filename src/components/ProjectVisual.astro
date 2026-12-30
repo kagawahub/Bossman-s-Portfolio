@@ -12,6 +12,7 @@ interface Props {
   hasPlaceholder?: boolean;
   showCover?: boolean;
   compact?: boolean;
+  featured?: boolean;
 }
 
 const {
@@ -22,6 +23,7 @@ const {
   hasPlaceholder = true,
   showCover = false,
   compact = false,
+  featured = false,
 } = Astro.props;
 
 const coverMap = {
@@ -44,8 +46,9 @@ const cover = showCover ? coverMap[theme] : null;
 
 <div
   class:list={[
-    'relative overflow-hidden border-b border-line bg-subtle',
-    compact && !showCover ? 'aspect-[16/10]' : 'aspect-[16/9]',
+    'relative overflow-hidden border-line bg-subtle',
+    featured ? 'border-b lg:border-b-0 lg:border-r aspect-[16/9] lg:h-full' : 'border-b',
+    !featured && (compact && !showCover ? 'aspect-[16/10]' : 'aspect-[16/9]'),
   ]}
 >
   {image ? (

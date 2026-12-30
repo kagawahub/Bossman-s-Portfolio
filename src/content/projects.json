@@ -1,5 +1,95 @@
 [
   {
+    "slug": "de-sistas-ecommerce",
+    "title": "De Sista's German Goods Storefront",
+    "category": "Full Stack Ecommerce · React & Supabase",
+    "year": "Dec 2026",
+    "organization": "Solo Full Stack Project",
+    "summary": "A live full stack ecommerce storefront built for selling curated German food, wines, laundry care, body essentials, and home gadgets across Ghana in GHS, complete with Paystack Mobile Money, timed stock holds, QR pickup handover, and an owner admin portal.",
+    "tags": ["React 19", "TypeScript", "Tailwind CSS", "Supabase", "Paystack MoMo", "Edge Functions", "Vitest"],
+    "role": "Solo Full Stack Developer & Designer",
+    "problem": "Imported specialty goods in Ghana are often sold informally through scattered social media posts and chat threads, leaving shoppers without clear GHS pricing, real time stock counts, or reliable checkout, while store owners struggle with overselling, manual order tracking, and cash pickup no shows.",
+    "process": [
+      "Designed and built a responsive storefront with React 19, strict TypeScript, Vite, Tailwind CSS v4, Radix UI, and Framer Motion, supporting 5 product departments, 24 German brands, instant keyword and price filtering, flash sales with live countdowns, WhatsApp order help, and an instant English and German language toggle.",
+      "Managed client state and server caching using Zustand (persisted shopping basket with optional account sync), TanStack Query, and Zod schema validation across guest checkout, customer accounts, and order history.",
+      "Engineered a Supabase Postgres backend with strict Row Level Security, storage policies, transactional admin audit logs, and inventory movement database functions with undo support so stock adjustments stay traceable and conflict free.",
+      "Implemented 9 Deno Edge Functions handling order creation, Paystack Mobile Money verification and webhooks (MTN MoMo, Telecel Cash, and AT Money), cash pickup recording, QR verified pickup handovers, Yango delivery integration, order emails, newsletter signups, and staff admin management.",
+      "Prevented inventory overbooking with automated stock holds (30 minutes for online payments and 48 hours for cash pickup, limited to one open cash order per phone number), then verified every stock and payment rule using Vitest with in memory Postgres (PGlite) alongside concurrent race condition tests."
+    ],
+    "outcome": "Launched and hosted De Sista's live on Vercel as a solo end to end build. The storefront combines an editorial shopping experience tailored to Ghana (GHS pricing with VAT and duties included, Greater Accra courier delivery, and free Spintex pickup) with production grade inventory integrity, automated short stock owner alerts, and a dedicated owner admin portal.",
+    "metrics": [
+      {
+        "label": "Core Stack",
+        "value": "React 19 + Supabase"
+      },
+      {
+        "label": "Backend Engine",
+        "value": "9 Edge Functions + RLS"
+      },
+      {
+        "label": "Payments & Scope",
+        "value": "MoMo & Cash · Solo Build"
+      }
+    ],
+    "liveUrl": "https://desistas.vercel.app/",
+    "repoUrl": "https://github.com/kagawahub/E-commerce",
+    "coverImage": "/images/projects/desistas/desistas-hero.webp",
+    "coverAlt": "De Sista's desktop and mobile ecommerce storefront showcasing curated German goods in Ghana",
+    "visualTheme": "web",
+    "hasPlaceholderMedia": false,
+    "placeholderNote": "",
+    "gallery": [
+      {
+        "title": "All Goods Catalog & Multi Filter Search",
+        "caption": "Shop directory displaying 24 German products across 5 departments with keyword filtering, a GHS price slider, 24 clickable brand pills, unit pricing, flash sale badges, and instant add to basket controls.",
+        "aspect": "wide",
+        "isPlaceholder": false,
+        "image": "/images/projects/desistas/desistas-catalog.webp",
+        "alt": "De Sista's shop catalog showing brand filters, price slider, and German product cards with GHS pricing"
+      },
+      {
+        "title": "Product Detail & Flash Sale Pricing",
+        "caption": "Dedicated product page showing high resolution photography, flash sale discount badges, VAT inclusive GHS pricing, live Accra stock readiness, quantity steppers, and a direct WhatsApp inquiry shortcut.",
+        "aspect": "standard",
+        "isPlaceholder": false,
+        "image": "/images/projects/desistas/desistas-product.webp",
+        "alt": "Product detail view for Slyrs Bavarian Single Malt Whisky with flash sale pricing and Add to Basket button"
+      },
+      {
+        "title": "Slide Over Basket & Orders Drawer",
+        "caption": "Persistent Zustand basket drawer pairing live line items, quantity adjustments, and subtotals with a My Orders tab so shoppers can review their basket without leaving the catalog.",
+        "aspect": "standard",
+        "isPlaceholder": false,
+        "image": "/images/projects/desistas/desistas-basket.webp",
+        "alt": "Slide over Your Basket drawer showing two items, quantity controls, GHS subtotal, and Checkout button"
+      },
+      {
+        "title": "Secure Ghana Checkout Flow",
+        "caption": "Guest or signed in checkout tailored for Greater Accra, offering Uber, Bolt, and Yango delivery or free Spintex pickup alongside Paystack Mobile Money and cash pickup rules.",
+        "aspect": "standard",
+        "isPlaceholder": false,
+        "image": "/images/projects/desistas/desistas-checkout.webp",
+        "alt": "De Sista's checkout screen showing Contact Details, Delivery or Pick up options, and Order Summary in GHS"
+      },
+      {
+        "title": "Responsive Mobile Shopping Experience",
+        "caption": "Mobile storefront layout featuring compact header controls, live basket badge counts, instant English and German localization, WhatsApp order help, and QR code pickup verification.",
+        "aspect": "standard",
+        "isPlaceholder": false,
+        "image": "/images/projects/desistas/desistas-mobile.webp",
+        "alt": "Mobile storefront screenshot of De Sista's alongside four key mobile commerce feature cards"
+      },
+      {
+        "title": "Full Stack Commerce & Inventory Architecture",
+        "caption": "End to end system architecture linking the React 19 storefront to 9 Supabase Deno Edge Functions, timed stock holds, Paystack webhooks, transactional audit logs, and PGlite concurrency tests.",
+        "aspect": "wide",
+        "isPlaceholder": false,
+        "image": "/images/projects/desistas/desistas-architecture.webp",
+        "alt": "Architecture diagram connecting React 19 storefront, 9 Supabase Edge Functions, and Postgres with RLS and audit logs"
+      }
+    ]
+  },
+  {
     "slug": "gctu-online-voting-system",
     "title": "GCTU Online Voting System",
     "category": "Web Application · Oracle APEX & SQL",

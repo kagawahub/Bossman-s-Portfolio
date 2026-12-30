@@ -74,6 +74,7 @@ const STATUS_LABELS: Record<MessageStatus, string> = {
 
 const PAGE_LABELS: Record<string, string> = {
   '/': 'Home Page (/)',
+  '/projects/de-sistas-ecommerce': "Case Study: De Sista's Ecommerce",
   '/projects/kpi-review-analysis': 'Case Study: KPI Review Analysis',
   '/projects/gctu-online-voting-system': 'Case Study: GCTU Voting System',
   '/projects/online-crime-reporting-system': 'Case Study: Crime Reporting System',

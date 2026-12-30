@@ -18,60 +18,97 @@ const projects = projectsRaw as ProjectItem[];
     />
 
     <div class="reveal grid gap-6 md:grid-cols-2">
-      {projects.map((project) => (
-        <article class="group card-surface card-interactive flex flex-col overflow-hidden rounded-2xl">
-          <a
-            href={`/projects/${project.slug}`}
-            class="block focus-visible:outline-none"
-            aria-label={`View case study: ${project.title}`}
+      {projects.map((project, index) => {
+        const isFeatured = projects.length % 2 === 1 && index === 0;
+        return (
+          <article
+            class:list={[
+              'group card-surface card-interactive flex flex-col overflow-hidden rounded-2xl',
+              isFeatured ? 'md:col-span-2 lg:grid lg:grid-cols-12' : '',
+            ]}
           >
-            <ProjectVisual
-              theme={project.visualTheme}
-              title={project.title}
-              image={project.coverImage}
-              alt={project.coverAlt ?? project.title}
-              hasPlaceholder={project.hasPlaceholderMedia}
-              showCover
-              compact
-            />
-          </a>
+            <a
+              href={`/projects/${project.slug}`}
+              class:list={[
+                'block focus-visible:outline-none',
+                isFeatured ? 'lg:col-span-7' : '',
+              ]}
+              aria-label={`View case study: ${project.title}`}
+            >
+              <ProjectVisual
+                theme={project.visualTheme}
+                title={project.title}
+                image={project.coverImage}
+                alt={project.coverAlt ?? project.title}
+                hasPlaceholder={project.hasPlaceholderMedia}
+                showCover
+                compact={!isFeatured}
+                featured={isFeatured}
+              />
+            </a>
 
-          <div class="flex flex-1 flex-col p-6">
-            <div class="mb-2 flex items-center justify-between gap-2 text-xs">
-              <span class="font-mono font-semibold text-accent">{project.category}</span>
-              <span class="font-mono text-ink-muted">{project.year}</span>
-            </div>
+            <div class:list={['flex flex-1 flex-col p-6', isFeatured ? 'lg:col-span-5 lg:p-7' : '']}>
+              <div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex flex-wrap items-center gap-2">
+                  {project.liveUrl && (
+                    <span class="availability-pill inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold">
+                      <span class="availability-dot h-1.5 w-1.5 rounded-full" aria-hidden="true"></span>
+                      <span>Live</span>
+                    </span>
+                  )}
+                  <span class="font-mono font-semibold text-accent">{project.category}</span>
+                </div>
+                <span class="font-mono text-ink-muted">{project.year}</span>
+              </div>
 
-            <h3 class="text-xl font-bold text-ink transition-colors group-hover:text-accent">
-              <a href={`/projects/${project.slug}`} class="focus-visible:outline-none">
-                {project.title}
-              </a>
-            </h3>
-
-            <p class="mt-2.5 flex-1 text-sm leading-relaxed text-ink-secondary">
-              {project.summary}
-            </p>
-
-            <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Technologies used">
-              {project.tags.slice(0, 4).map((tag) => (
-                <li class="rounded-md bg-subtle px-2.5 py-1 font-mono text-xs font-medium text-ink-secondary">
-                  {tag}
-                </li>
-              ))}
-            </ul>
-
-            <div class="mt-5 border-t border-line pt-4">
-              <a
-                href={`/projects/${project.slug}`}
-                class="inline-flex items-center gap-1.5 text-sm font-semibold text-accent transition-colors hover:text-accent-hover"
+              <h3
+                class:list={[
+                  'font-bold text-ink transition-colors group-hover:text-accent',
+                  isFeatured ? 'text-2xl' : 'text-xl',
+                ]}
               >
-                <span>Read case study</span>
-                <Icon name="arrow-right" class="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-              </a>
+                <a href={`/projects/${project.slug}`} class="focus-visible:outline-none">
+                  {project.title}
+                </a>
+              </h3>
+
+              <p class="mt-2.5 flex-1 text-sm leading-relaxed text-ink-secondary">
+                {project.summary}
+              </p>
+
+              <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Technologies used">
+                {project.tags.slice(0, isFeatured ? 5 : 4).map((tag) => (
+                  <li class="rounded-md bg-subtle px-2.5 py-1 font-mono text-xs font-medium text-ink-secondary">
+                    {tag}
+                  </li>
+                ))}
+              </ul>
+
+              <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+                <a
+                  href={`/projects/${project.slug}`}
+                  class="inline-flex items-center gap-1.5 text-sm font-semibold text-accent transition-colors hover:text-accent-hover"
+                >
+                  <span>Read case study</span>
+                  <Icon name="arrow-right" class="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                </a>
+
+                {project.liveUrl && (
+                  <a
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-page px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
+                  >
+                    <span>Visit live site</span>
+                    <Icon name="external-link" class="h-3.5 w-3.5" />
+                  </a>
+                )}
+              </div>
             </div>
-          </div>
-        </article>
-      ))}
+          </article>
+        );
+      })}
     </div>
   </div>
 </section>

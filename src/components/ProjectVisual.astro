@@ -46,8 +46,10 @@ const cover = showCover ? coverMap[theme] : null;
 
 <div
   class:list={[
-    'relative overflow-hidden border-line bg-subtle',
-    featured ? 'border-b lg:border-b-0 lg:border-r aspect-[16/9] lg:h-full' : 'border-b',
+    'relative w-full overflow-hidden border-line',
+    featured
+      ? 'aspect-[16/9] border-b bg-[#0d1526] lg:aspect-auto lg:h-full lg:border-b-0 lg:border-r'
+      : 'border-b bg-subtle',
     !featured && (compact && !showCover ? 'aspect-[16/10]' : 'aspect-[16/9]'),
   ]}
 >
@@ -59,7 +61,10 @@ const cover = showCover ? coverMap[theme] : null;
       decoding="async"
       width={compact && !showCover ? 1200 : 1600}
       height={compact && !showCover ? 750 : 900}
-      class="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+      class:list={[
+        'h-full w-full object-center transition-transform duration-500 group-hover:scale-[1.03]',
+        featured ? 'object-cover lg:object-contain' : 'object-cover',
+      ]}
     />
   ) : cover ? (
     <Picture

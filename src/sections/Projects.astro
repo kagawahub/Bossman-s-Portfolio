@@ -30,7 +30,7 @@ const projects = projectsRaw as ProjectItem[];
             <a
               href={`/projects/${project.slug}`}
               class:list={[
-                'block focus-visible:outline-none',
+                'block min-w-0 overflow-hidden focus-visible:outline-none',
                 isFeatured ? 'lg:col-span-7' : '',
               ]}
               aria-label={`View case study: ${project.title}`}
@@ -47,7 +47,7 @@ const projects = projectsRaw as ProjectItem[];
               />
             </a>
 
-            <div class:list={['flex flex-1 flex-col p-6', isFeatured ? 'lg:col-span-5 lg:p-7' : '']}>
+            <div class:list={['flex min-w-0 flex-1 flex-col p-6', isFeatured ? 'lg:col-span-5 lg:p-7' : '']}>
               <div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div class="flex flex-wrap items-center gap-2">
                   {project.liveUrl && (
